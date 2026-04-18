@@ -1,0 +1,2752 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CRM Institucional Avanzado</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+  <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  
+  <style>
+    :root {
+      --theme-color: #f97316;
+      --theme-font: 'sans-serif';
+      --text-color: #1e293b;
+      --bg-color: #f3f4f6;
+    }
+    body {
+      font-family: var(--theme-font);
+      background-color: var(--bg-color);
+      color: var(--text-color);
+    }
+    .theme-bg { background-color: var(--theme-color) !important; color: #fff !important; }
+    .theme-text { color: var(--theme-color) !important; }
+    .theme-border { border-color: var(--theme-color) !important; }
+    .theme-hover:hover { filter: brightness(1.1); }
+    
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    th.sortable { cursor: pointer; user-select: none; transition: background-color 0.2s; }
+    th.sortable:hover { background-color: #e2e8f0; color: var(--theme-color); }
+    
+    .toggle-checkbox:checked { right: 0; border-color: #4ade80; }
+    .toggle-checkbox:checked + .toggle-label { background-color: #4ade80; }
+    .toggle-checkbox:checked + .toggle-label:before { transform: translateX(100%); }
+    .toggle-label { transition: background-color 0.2s ease-in-out; }
+    .toggle-label:before { transition: transform 0.2s ease-in-out; }
+    
+    .select2-container--default .select2-selection--multiple { border-color: #d1d5db; border-radius: 0.5rem; padding: 0.2rem; min-height: 42px;}
+    .select2-container--default.select2-container--focus .select2-selection--multiple { border-color: var(--theme-color); border-width: 2px;}
+
+    .alerta-tab-active, .config-tab-active, .dash-tab-active { border-bottom: 2px solid var(--theme-color); color: var(--theme-color); font-weight: bold; }
+    .alerta-tab-inactive, .config-tab-inactive, .dash-tab-inactive { color: #64748b; font-weight: normal; }
+    .alerta-tab-inactive:hover, .config-tab-inactive:hover, .dash-tab-inactive:hover { color: #334155; }
+  </style>
+</head>
+<body class="flex h-screen overflow-hidden">
+
+  <!-- Sidebar Lateral -->
+  <aside class="w-64 bg-slate-900 text-white flex flex-col shadow-xl z-20">
+    <div class="h-16 flex items-center px-6 border-b border-slate-800">
+      <i class="fa-solid fa-briefcase theme-text text-xl mr-3"></i>
+      <span id="uiLogoText" class="font-bold text-lg tracking-wider">PRÉSTITO</span>
+    </div>
+    <nav class="flex-1 px-4 py-6 space-y-2 overflow-y-auto">
+      <button onclick="window.changeTab('dashboard')" class="nav-btn w-full flex items-center px-4 py-3 rounded-lg bg-slate-800 theme-text text-left transition-colors">
+        <i class="fa-solid fa-chart-pie w-6"></i> Dashboard
+      </button>
+      <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider mt-6 mb-2 px-2">Gestión de Datos</div>
+      <button onclick="window.changeTab('Inversores')" class="nav-btn w-full flex items-center px-4 py-2 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white transition-colors text-left">
+        <i class="fa-solid fa-users w-6"></i> Inversores
+      </button>
+      <button onclick="window.changeTab('Oportunidades')" class="nav-btn w-full flex items-center px-4 py-2 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white transition-colors text-left">
+        <i class="fa-solid fa-layer-group w-6"></i> Rondas de Inversión
+      </button>
+      <button onclick="window.changeTab('Commitments')" class="nav-btn w-full flex items-center px-4 py-2 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white transition-colors text-left">
+        <i class="fa-solid fa-handshake w-6"></i> Inversiones
+      </button>
+      <button onclick="window.changeTab('Flujos')" class="nav-btn w-full flex items-center px-4 py-2 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white transition-colors text-left">
+        <i class="fa-solid fa-money-bill-transfer w-6"></i> Flujos
+      </button>
+      
+      <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider mt-6 mb-2 px-2">Operativa Interna</div>
+      <button onclick="window.changeTab('Inversiones Internas')" class="nav-btn w-full flex items-center px-4 py-2 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white transition-colors text-left">
+        <i class="fa-solid fa-building-columns w-6 text-yellow-400"></i> Inv. Internas
+      </button>
+      <button onclick="window.changeTab('Personal Interno')" class="nav-btn w-full flex items-center px-4 py-2 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white transition-colors text-left">
+        <i class="fa-solid fa-user-tie w-6"></i> Personal Interno
+      </button>
+
+      <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider mt-6 mb-2 px-2">Gestión y Alertas</div>
+      <button onclick="window.changeTab('vencimientos')" class="nav-btn w-full flex items-center px-4 py-2 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white transition-colors text-left relative">
+        <i class="fa-solid fa-bell w-6"></i> Alertas 
+        <span class="ml-auto bg-red-500 text-white text-xs py-0.5 px-2 rounded-full shadow hidden" id="badgeAlertas">0</span>
+      </button>
+      <button onclick="window.changeTab('config')" class="nav-btn w-full flex items-center px-4 py-2 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white transition-colors text-left">
+        <i class="fa-solid fa-sliders w-6"></i> Configuración
+      </button>
+    </nav>
+  </aside>
+
+  <!-- Contenido Principal -->
+  <main class="flex-1 flex flex-col h-screen overflow-hidden">
+    <header class="h-16 bg-white shadow-sm flex items-center justify-between px-8 z-10" style="color:var(--text-color);">
+      <h2 id="pageTitle" class="text-xl font-bold">Cargando datos...</h2>
+    </header>
+    <div id="contentArea" class="flex-1 overflow-auto p-8 relative"></div>
+  </main>
+
+  <!-- Modal Formulario Principal (CRUD) -->
+  <div id="crudModal" class="hidden fixed inset-0 bg-slate-900 bg-opacity-50 flex justify-center items-center z-50 p-4">
+    <div class="bg-white rounded-lg shadow-2xl w-full max-w-5xl max-h-[90vh] overflow-hidden flex flex-col">
+      <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center bg-gray-50">
+        <h3 id="modalTitle" class="font-bold text-lg text-gray-800">Formulario</h3>
+        <button onclick="window.closeModal()" class="text-gray-400 hover:text-red-500"><i class="fa-solid fa-xmark text-xl"></i></button>
+      </div>
+      <div class="p-6 overflow-y-auto flex-1">
+        <form id="dynamicForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6" onsubmit="event.preventDefault(); window.saveFormData();"></form>
+      </div>
+      <div class="px-6 py-4 border-t border-gray-200 flex justify-end gap-3 bg-gray-50">
+        <button type="button" onclick="window.closeModal()" class="px-4 py-2 bg-gray-200 text-gray-700 rounded hover:bg-gray-300 font-medium">Cancelar</button>
+        <button type="submit" form="dynamicForm" class="px-4 py-2 theme-bg rounded theme-hover font-medium">Guardar Cambios</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Perfil Inversor (Scoring) -->
+  <div id="investorProfileModal" class="hidden fixed inset-0 bg-slate-900 bg-opacity-60 flex justify-center items-center z-50 p-4 backdrop-blur-sm">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-5xl max-h-[90vh] overflow-hidden flex flex-col relative">
+      <div class="absolute top-4 right-4 z-10">
+          <button onclick="document.getElementById('investorProfileModal').classList.add('hidden')" class="bg-red-100 text-red-600 hover:bg-red-200 p-2 rounded-full w-8 h-8 flex items-center justify-center transition-colors">
+              <i class="fa-solid fa-xmark"></i>
+          </button>
+      </div>
+      <div class="p-8 overflow-y-auto flex-1" id="investorProfileContent"></div>
+    </div>
+  </div>
+
+  <script>
+    // ======================================================================
+    // 1. SIMULADOR LOCAL PARA VISTA PREVIA
+    // ======================================================================
+    if (typeof google === 'undefined') {
+      window.google = {
+        script: {
+          run: {
+            withSuccessHandler: function(cb) { this.cb = cb; return this; },
+            withFailureHandler: function(errCb) { this.errCb = errCb; return this; },
+            getAppData: function() { 
+              let hoy = new Date(); let fVence1 = new Date(); fVence1.setDate(hoy.getDate() + 180);
+              let haceUnMes = new Date(); haceUnMes.setDate(hoy.getDate() - 30);
+              setTimeout(() => this.cb && this.cb({
+                config: { color: '#f97316', font: 'sans-serif', logo: 'PRÉSTITO', textColor: '#1e293b', bgColor: '#f3f4f6', alertPhases: {}, mapping: {} },
+                listas: { "Perfil": ["Calificado", "No Calificado"], "Círculo": ["Oro", "Plata", "Bronce"] },
+                metadata: { "Inversores": { "ID": { visible: false, editable: false } }, "Oportunidades": { "ID": { visible: false, editable: false } } },
+                sheets: {
+                  Inversores: { headers: ['ID Inversor', 'Nombre Completo', 'Email', 'Perfil', 'Círculo', 'Estado KYC', 'Link KYC'], rows: [['INV-001', 'Juan Pérez', 'j@m.com', 'Calificado', 'Oro', 'Verificado', 'https://docs.google.com/'], ['INV-002', 'Ana Gómez', 'a@g.com', 'No Calificado', 'Bronce', 'Pendiente', '']] },
+                  Oportunidades: { headers: ['ID Ronda', 'Nombre de la Ronda', 'Fecha de Emisión', 'Monto Objetivo', 'Plazo (días)', 'Tasa Oro (%)', 'Tasa Plata (%)', 'Tasa Bronce (%)', 'Spread Oro (%)', 'Spread Plata (%)', 'Spread Bronce (%)', 'Estado'], 
+                                   rows: [['OP-001', 'Fondo Prendario 01', haceUnMes.toISOString().split('T')[0], '500000', '180', '45%', '40%', '35%', '15%', '20%', '25%', 'Abierta'], 
+                                          ['OP-002', 'Desarrollo Nizza', hoy.toISOString().split('T')[0], '1000000', '365', '35%', '30%', '25%', '10%', '15%', '20%', 'Abierta']] },
+                  Commitments: { 
+                    headers: ['ID Inversión', 'Inversor', 'Ronda', 'Fecha', 'Estado', 'Monto invertido', 'Círculo Aplicado', 'Tasa Aplicada (%)', 'Spread Aplicado (%)', 'LTV Proyectado', 'Fecha de vencimiento', 'Estado Alerta', 'Último Recontacto', 'Veces Recontactado'], 
+                    rows: [['COM-001', 'INV-001 - Juan Pérez', 'OP-001 - Fondo Prendario 01', haceUnMes.toISOString().split('T')[0], 'Activo', '10000', 'Oro', '45%', '15%', '1500', fVence1.toISOString().split('T')[0], '', '', '0']] 
+                  },
+                  Flujos: { headers: ['ID Flujo', 'Inversor', 'Ronda', 'Fecha', 'Tipo', 'Monto', 'Comentario'], rows: [['FLU-001', 'INV-001 - Juan Pérez', 'OP-001', haceUnMes.toISOString().split('T')[0], 'Aporte', '10000', 'Ingreso inicial']] },
+                  'Inversiones Internas': { headers: ['ID Inv. Interna', 'Tipo', 'Monto', 'Retorno', 'Fecha', 'Vencimiento', 'Estado'], rows: [] },
+                  'Personal Interno': { headers: ['ID', 'Nombre'], rows: [] }
+                }
+              }), 500); 
+            },
+            saveRecord: function() { this.getAppData(); }, 
+            deleteRecord: function() { this.getAppData(); },
+            saveConfig: function() { this.getAppData(); }, 
+            addColumn: function() { this.getAppData(); }, 
+            editColumnMetadata: function() { this.getAppData(); }
+          }
+        }
+      };
+    }
+
+    let appData = null;
+    let currentTab = 'dashboard';
+    let currentEditIndex = null; 
+    let currentEditSheet = '';
+    let sortState = { column: -1, asc: true };
+    let alertaSubTab = 'activos'; 
+    let configSubTab = 'mapeo'; 
+    let dashSubTab = 'inteligencia'; 
+    let dashboardCharts = []; 
+    let intelSortState = { col: 'aum', asc: false };
+
+    // ======================================================================
+    // 2. UTILIDADES GLOBALES
+    // ======================================================================
+    window.normalizePhases = function() {
+        let p = appData.config.alertPhases;
+        if(!p || typeof p !== 'object' || Array.isArray(p) || !p.activos || !p.recontactos) {
+            appData.config.alertPhases = {
+                activos: [{ name: 'Crítico', days: 15, color: '#fee2e2', textColor: '#b91c1c' }, { name: 'Atención', days: 30, color: '#fef3c7', textColor: '#b45309' }],
+                recontactos: [{ name: 'Urgente', days: 14, color: '#fee2e2', textColor: '#b91c1c' }, { name: 'Reciente', days: 0, color: '#dcfce3', textColor: '#166534' }]
+            };
+        }
+        if(!appData.config.mapping || typeof appData.config.mapping !== 'object') appData.config.mapping = {};
+    }
+
+    window.getColIdx = function(sheetName, mapKey, fallbackWord) {
+        if(!appData.sheets[sheetName]) return -1;
+        let sheet = appData.sheets[sheetName];
+        if (appData.config.mapping && appData.config.mapping[mapKey] && appData.config.mapping[mapKey] !== '') {
+            let i = sheet.headers.indexOf(appData.config.mapping[mapKey]);
+            if(i > -1) return i;
+        }
+        let exactMatch = sheet.headers.findIndex(h => (h||'').toString().toLowerCase() === fallbackWord.toLowerCase());
+        if (exactMatch > -1) return exactMatch;
+        return sheet.headers.findIndex(h => (h||'').toString().toLowerCase().includes(fallbackWord.toLowerCase()) && !(h||'').toString().toLowerCase().includes('alerta'));
+    }
+
+    window.parseTasa = function(tasaStr) {
+        if(!tasaStr && tasaStr !== 0) return 0;
+        let t = tasaStr.toString().replace(',', '.');
+        if(t.includes('%')) return parseFloat(t.replace('%', '')) / 100;
+        return parseFloat(t) || 0;
+    }
+
+    window.isRecordClosed = function(str) {
+        let s = (str||'').toString().toLowerCase().trim();
+        return /retir|renov|finaliz|cancel/.test(s);
+    }
+
+    window.formatearMoneda = function(valor) {
+        if(valor === null || valor === undefined || valor === '' || isNaN(valor)) return valor;
+        return '$' + Number(valor).toLocaleString('es-AR', {minimumFractionDigits:0, maximumFractionDigits:0});
+    }
+    
+    window.limpiarTextoID = function(texto) {
+        if (typeof texto === 'string' && texto.includes(' - ')) {
+            if (/^[A-Z]{3,4}-\d{3,} - /.test(texto)) {
+                let partes = texto.split(' - ');
+                partes.shift(); 
+                return `<span title="${texto}" class="font-medium">${partes.join(' - ')}</span>`;
+            }
+        }
+        return texto;
+    }
+
+    window.onload = () => {
+      window.showLoader('Iniciando sistema...');
+      setTimeout(() => {
+          if(document.getElementById('swal2-title') && document.getElementById('swal2-title').innerText === 'Iniciando sistema...') {
+              Swal.fire({
+                  icon: 'warning',
+                  title: 'Revisión de Permisos Necesaria',
+                  text: 'Google está bloqueando la ejecución. Para permitir la carga de archivos, ve a Apps Script, ejecuta la función "getAppData" y acepta los permisos. Luego recarga esta página.'
+              });
+          }
+      }, 15000);
+
+      google.script.run
+        .withFailureHandler(err => { Swal.fire({ icon: 'error', title: 'Error de Conexión', text: err.message}); })
+        .withSuccessHandler(data => {
+          appData = data;
+          window.normalizePhases();
+          document.documentElement.style.setProperty('--theme-color', appData.config.color);
+          document.getElementById('uiLogoText').innerText = appData.config.logo;
+          window.actualizarBadgeAlertas();
+          window.changeTab('dashboard');
+          Swal.close();
+        }).getAppData();
+    };
+
+    window.showLoader = function(msg = 'Sincronizando...') {
+      Swal.fire({ title: msg, html: '<span class="text-sm text-gray-500">Por favor, aguarda un momento.</span>', allowOutsideClick: false, showConfirmButton: false, didOpen: () => { Swal.showLoading() } });
+    }
+
+    window.destroyCharts = function() { dashboardCharts.forEach(c => c.destroy()); dashboardCharts = []; }
+
+    window.obtenerFaseActivos = function(diffDays) {
+       if(!appData.config.alertPhases || !appData.config.alertPhases.activos) return { name: 'Futuro', color: '#f3f4f6', textColor: '#64748b' };
+       let fasesOrdenadas = [...appData.config.alertPhases.activos].sort((a,b) => a.days - b.days);
+       for(let f of fasesOrdenadas) { if(diffDays <= f.days) return f; }
+       return { name: 'Futuro', color: '#f3f4f6', textColor: '#64748b' };
+    }
+    
+    window.obtenerFaseRecontacto = function(diffDays) {
+       if(!appData.config.alertPhases || !appData.config.alertPhases.recontactos) return { name: 'Reciente', color: '#dcfce3', textColor: '#166534' };
+       let fasesOrdenadas = [...appData.config.alertPhases.recontactos].sort((a,b) => b.days - a.days);
+       for(let f of fasesOrdenadas) { if(diffDays >= f.days) return f; }
+       return { name: 'Reciente', color: '#dcfce3', textColor: '#166534' };
+    }
+
+    // ======================================================================
+    // 3. MOTOR DE INTELIGENCIA DE INVERSORES (SCORING Y LTV REAL)
+    // ======================================================================
+    window.calculateInvestorMetrics = function() {
+        let metrics = {}; 
+        
+        const invSheet = appData.sheets['Inversores'];
+        const comSheet = appData.sheets['Commitments'];
+        const fluSheet = appData.sheets['Flujos'];
+        const oppSheetName = appData.sheets['Oportunidades'] ? 'Oportunidades' : 'Rondas';
+        const oppSheet = appData.sheets[oppSheetName];
+
+        if(!invSheet || !comSheet) return [];
+
+        let cIdxInv = window.getColIdx('Commitments', 'com_inversor', 'inversor');
+        let cIdxRonda = window.getColIdx('Commitments', 'com_ronda', 'ronda');
+        let cIdxFecha = window.getColIdx('Commitments', 'com_fecha', 'fecha');
+        let cIdxMonto = window.getColIdx('Commitments', 'com_monto', 'monto');
+        let cIdxEstado = window.getColIdx('Commitments', 'com_estado', 'estado');
+        let cIdxCirculo = window.getColIdx('Commitments', 'com_circulo', 'círculo');
+        
+        // Unificación del nombre de la Tasa
+        let cIdxTasa = comSheet.headers.findIndex(h => h.toLowerCase().includes('tasa apli') || h.toLowerCase().includes('tna'));
+        let cIdxSpread = comSheet.headers.findIndex(h => h.toLowerCase().includes('spread apli'));
+        let cIdxLTV = comSheet.headers.findIndex(h => h.toLowerCase().includes('ltv'));
+        let cIdxRec = comSheet.headers.indexOf('Veces Recontactado');
+        
+        let fIdxInv = window.getColIdx('Flujos', 'flu_inversor', 'inversor');
+        let fIdxTipo = window.getColIdx('Flujos', 'flu_tipo', 'tipo');
+        let fIdxCom = window.getColIdx('Flujos', 'flu_comentario', 'comentario');
+        
+        let oIdxPlazo = window.getColIdx(oppSheetName, 'rnd_plazo', 'plazo');
+        let hOpp = oppSheet ? oppSheet.headers : [];
+        let oIdxTasaOro = hOpp.findIndex(h => h.toLowerCase().includes('tasa') && h.toLowerCase().includes('oro'));
+        let oIdxTasaPlata = hOpp.findIndex(h => h.toLowerCase().includes('tasa') && h.toLowerCase().includes('plata'));
+        let oIdxTasaBronce = hOpp.findIndex(h => h.toLowerCase().includes('tasa') && h.toLowerCase().includes('bronce'));
+        let oIdxTasaGral = hOpp.findIndex(h => h.toLowerCase().includes('tasa') && !h.toLowerCase().includes('oro') && !h.toLowerCase().includes('plata') && !h.toLowerCase().includes('bronce'));
+
+        let oIdxSpreadOro = hOpp.findIndex(h => h.toLowerCase().includes('spread') && h.toLowerCase().includes('oro'));
+        let oIdxSpreadPlata = hOpp.findIndex(h => h.toLowerCase().includes('spread') && h.toLowerCase().includes('plata'));
+        let oIdxSpreadBronce = hOpp.findIndex(h => h.toLowerCase().includes('spread') && h.toLowerCase().includes('bronce'));
+        let oIdxSpreadGral = hOpp.findIndex(h => h.toLowerCase().includes('spread') && !h.toLowerCase().includes('oro') && !h.toLowerCase().includes('plata') && !h.toLowerCase().includes('bronce'));
+
+        let oppMap = {}; 
+        if(oppSheet) {
+            oppSheet.rows.forEach(r => {
+                oppMap[r[0]] = {
+                    plazo: oIdxPlazo > -1 ? parseInt(r[oIdxPlazo]) || 0 : 0,
+                    tasaOro: oIdxTasaOro > -1 ? window.parseTasa(r[oIdxTasaOro]) : 0,
+                    tasaPlata: oIdxTasaPlata > -1 ? window.parseTasa(r[oIdxTasaPlata]) : 0,
+                    tasaBronce: oIdxTasaBronce > -1 ? window.parseTasa(r[oIdxTasaBronce]) : 0,
+                    tasaGral: oIdxTasaGral > -1 ? window.parseTasa(r[oIdxTasaGral]) : 0,
+                    spOro: oIdxSpreadOro > -1 ? window.parseTasa(r[oIdxSpreadOro]) : 0,
+                    spPlata: oIdxSpreadPlata > -1 ? window.parseTasa(r[oIdxSpreadPlata]) : 0,
+                    spBronce: oIdxSpreadBronce > -1 ? window.parseTasa(r[oIdxSpreadBronce]) : 0,
+                    spGral: oIdxSpreadGral > -1 ? window.parseTasa(r[oIdxSpreadGral]) : 0
+                };
+            });
+        }
+
+        invSheet.rows.forEach(r => {
+            let id = r[0];
+            metrics[id] = { id: id, name: r[1]||'', aum: 0, maxT: 0, intCob: 0, intDev: 0, invCount: 0, retirosAnticipados: 0, recCount: 0, pondDiasMonto: 0, ultAct: new Date(2000,0,1), closedCount: 0, ltv: 0, rawData: r };
+        });
+
+        comSheet.rows.forEach(r => {
+            if(cIdxInv < 0) return;
+            let invId = r[cIdxInv] ? r[cIdxInv].toString().split(' - ')[0] : null;
+            if(!invId || !metrics[invId]) return;
+
+            let m = metrics[invId];
+            let monto = parseFloat(r[cIdxMonto]) || 0;
+            let est = cIdxEstado > -1 ? (r[cIdxEstado]||'').toString().toLowerCase() : '';
+            let recNum = cIdxRec > -1 ? parseInt(r[cIdxRec]) || 0 : 0;
+            let fechaRow = cIdxFecha > -1 && r[cIdxFecha] ? new Date(r[cIdxFecha]) : null;
+
+            if(fechaRow && !isNaN(fechaRow) && fechaRow > m.ultAct) m.ultAct = fechaRow;
+            
+            m.invCount++; m.aum += monto; m.recCount += recNum;
+            if(monto > m.maxT) m.maxT = monto;
+
+            let isClosed = window.isRecordClosed(est);
+            if(isClosed) m.closedCount++;
+
+            let rId = cIdxRonda > -1 && r[cIdxRonda] ? r[cIdxRonda].toString().split(' - ')[0] : null;
+            let rData = rId && oppMap[rId] ? oppMap[rId] : null;
+            
+            if(rData) m.pondDiasMonto += (monto * rData.plazo);
+
+            // Búsqueda de Tasa unificada (Directa de la tabla o fallback al Círculo)
+            let tasaUsar = 0; let spreadUsar = 0;
+            let circuloStr = cIdxCirculo > -1 ? (r[cIdxCirculo]||'').toString().toLowerCase() : '';
+            
+            if(cIdxTasa > -1 && r[cIdxTasa] !== '') {
+                tasaUsar = window.parseTasa(r[cIdxTasa]);
+            } else if (rData) {
+                if(circuloStr.includes('oro')) tasaUsar = rData.tasaOro;
+                else if(circuloStr.includes('plata')) tasaUsar = rData.tasaPlata;
+                else if(circuloStr.includes('bronce')) tasaUsar = rData.tasaBronce;
+                else tasaUsar = rData.tasaGral;
+            }
+
+            if(cIdxSpread > -1 && r[cIdxSpread] !== '') {
+                spreadUsar = window.parseTasa(r[cIdxSpread]);
+            } else if (rData) {
+                if(circuloStr.includes('oro')) spreadUsar = rData.spOro;
+                else if(circuloStr.includes('plata')) spreadUsar = rData.spPlata;
+                else if(circuloStr.includes('bronce')) spreadUsar = rData.spBronce;
+                else spreadUsar = rData.spGral;
+            }
+
+            let interesEstimado = monto * tasaUsar;
+            if(isClosed) m.intCob += interesEstimado; else m.intDev += interesEstimado;
+
+            let ltvGenerado = 0;
+            if(cIdxLTV > -1 && r[cIdxLTV]) ltvGenerado = parseFloat(r[cIdxLTV]) || 0;
+            else ltvGenerado = monto * spreadUsar;
+            
+            m.ltv += ltvGenerado;
+        });
+
+        if(fluSheet && fIdxInv > -1) {
+            fluSheet.rows.forEach(r => {
+                let invId = r[fIdxInv] ? r[fIdxInv].toString().split(' - ')[0] : null;
+                if(!invId || !metrics[invId]) return;
+                let tipo = fIdxTipo > -1 ? (r[fIdxTipo]||'').toString().toLowerCase() : '';
+                let com = fIdxCom > -1 ? (r[fIdxCom]||'').toString().toLowerCase() : '';
+                if(tipo.includes('anticipad') || com.includes('anticipad')) metrics[invId].retirosAnticipados++;
+            });
+        }
+
+        let results = [];
+        for(let key in metrics) {
+            let m = metrics[key];
+            if(m.invCount === 0) continue; 
+            m.ticketMedio = m.aum / m.invCount;
+            m.gananciaPct = m.aum > 0 ? ((m.intCob + m.intDev) / m.aum) * 100 : 0;
+            m.cumplimientoPct = m.closedCount > 0 ? ((m.closedCount - m.retirosAnticipados) / m.closedCount) * 100 : 100;
+            m.promedioRecontactos = m.recCount / m.invCount;
+            m.horizontePonderado = m.aum > 0 ? m.pondDiasMonto / m.aum : 0;
+            results.push(m);
+        }
+        return results;
+    }
+
+    // ======================================================================
+    // 4. PESTAÑAS PRINCIPALES Y NAVEGACIÓN
+    // ======================================================================
+    window.changeTab = function(tabName) {
+      try {
+          currentTab = tabName;
+          document.querySelectorAll('.nav-btn').forEach(btn => {
+            btn.classList.remove('bg-slate-800', 'theme-text');
+            btn.classList.add('text-slate-300');
+            if(btn.getAttribute('onclick') && btn.getAttribute('onclick').includes(`'${tabName}'`)) {
+                btn.classList.remove('text-slate-300');
+                btn.classList.add('bg-slate-800', 'theme-text');
+            }
+          });
+
+          const contentArea = document.getElementById('contentArea');
+          sortState = { column: -1, asc: true }; 
+          
+          let actualSheetName = tabName;
+          if(tabName === 'Oportunidades' && !appData.sheets['Oportunidades']) actualSheetName = 'Rondas';
+
+          if (['Inversores', 'Oportunidades', 'Rondas', 'Commitments', 'Flujos', 'Personal Interno', 'Inversiones Internas'].includes(tabName)) {
+            document.getElementById('pageTitle').innerText = `Gestión de ${tabName === 'Oportunidades' ? 'Rondas de Inversión' : tabName}`;
+            window.renderTableView(actualSheetName, contentArea);
+          } else if (tabName === 'dashboard') {
+            document.getElementById('pageTitle').innerText = 'Dashboard Financiero y Operativo';
+            window.renderDashboard(contentArea);
+          } else if (tabName === 'config') {
+            document.getElementById('pageTitle').innerText = 'Configuración Global';
+            window.renderConfig(contentArea);
+          } else if (tabName === 'vencimientos') {
+            document.getElementById('pageTitle').innerText = 'Alertas y Vencimientos';
+            window.renderAlertas(contentArea);
+          }
+      } catch (e) { console.error(e); Swal.fire('Error', e.message, 'error'); }
+    }
+
+    window.actualizarBadgeAlertas = function() {
+      if(!appData.sheets['Commitments']) return;
+      const sheet = appData.sheets['Commitments'];
+      const idxEstado = sheet.headers.indexOf('Estado Alerta');
+      const idxVenc = window.getColIdx('Commitments', 'com_vencimiento', 'vencimiento');
+      const cIdxEstado = window.getColIdx('Commitments', 'com_estado', 'estado');
+      
+      let count = 0;
+      if(idxEstado > -1 && idxVenc > -1) {
+        sheet.rows.forEach(r => {
+          let estAlerta = (r[idxEstado]||'').toString();
+          let estGeneral = cIdxEstado > -1 ? (r[cIdxEstado]||'').toString() : 'activo';
+          
+          if(window.isRecordClosed(estGeneral) || window.isRecordClosed(estAlerta)) return;
+
+          if(estAlerta !== 'Recontactado') {
+             let fVenc = new Date(r[idxVenc]);
+             let diffDays = Math.ceil((fVenc - new Date()) / (1000 * 60 * 60 * 24));
+             let threshold = (appData.config.alertPhases && appData.config.alertPhases.activos && appData.config.alertPhases.activos.length > 1) 
+                             ? appData.config.alertPhases.activos[1].days : 30;
+             if(diffDays <= threshold) count++;
+          }
+        });
+      }
+      
+      const badge = document.getElementById('badgeAlertas');
+      if(count > 0) { badge.innerText = count; badge.classList.remove('hidden'); } 
+      else { badge.classList.add('hidden'); }
+    }
+
+    // ======================================================================
+    // 5. DASHBOARD
+    // ======================================================================
+    window.renderDashboard = function(container) {
+      container.innerHTML = `
+        <div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden flex flex-col h-full">
+          <div class="flex flex-wrap items-center px-6 pt-4 border-b border-gray-200 gap-8 bg-gray-50 overflow-x-auto">
+            <button onclick="window.cambiarDashTab('inteligencia')" class="pb-3 px-2 ${dashSubTab==='inteligencia' ? 'dash-tab-active' : 'dash-tab-inactive'} transition-colors whitespace-nowrap"><i class="fa-solid fa-brain mr-2"></i>Inteligencia Inversores</button>
+            <button onclick="window.cambiarDashTab('flujos')" class="pb-3 px-2 ${dashSubTab==='flujos' ? 'dash-tab-active' : 'dash-tab-inactive'} transition-colors whitespace-nowrap"><i class="fa-solid fa-money-bill-trend-up mr-2"></i>Flujos y Liquidez</button>
+            <button onclick="window.cambiarDashTab('inversiones')" class="pb-3 px-2 ${dashSubTab==='inversiones' ? 'dash-tab-active' : 'dash-tab-inactive'} transition-colors whitespace-nowrap"><i class="fa-solid fa-handshake mr-2"></i>Inversiones</button>
+            <button onclick="window.cambiarDashTab('rondas')" class="pb-3 px-2 ${dashSubTab==='rondas' ? 'dash-tab-active' : 'dash-tab-inactive'} transition-colors whitespace-nowrap"><i class="fa-solid fa-layer-group mr-2"></i>Rondas</button>
+            <button onclick="window.cambiarDashTab('alertas')" class="pb-3 px-2 ${dashSubTab==='alertas' ? 'dash-tab-active' : 'dash-tab-inactive'} transition-colors whitespace-nowrap"><i class="fa-solid fa-bell mr-2"></i>Alertas</button>
+          </div>
+          <div id="dashContent" class="flex-1 overflow-auto bg-gray-50 p-6 relative"></div>
+        </div>
+      `;
+      window.cambiarDashTab(dashSubTab);
+    }
+
+    window.cambiarDashTab = function(tabName) {
+      dashSubTab = tabName;
+      window.destroyCharts();
+      
+      const container = document.getElementById('dashContent');
+      if(!container) return;
+
+      document.querySelectorAll('#contentArea .border-b button').forEach(btn => {
+          if(btn.getAttribute('onclick') && btn.getAttribute('onclick').includes(`'${tabName}'`)) btn.className = `pb-3 px-2 dash-tab-active transition-colors whitespace-nowrap`;
+          else btn.className = `pb-3 px-2 dash-tab-inactive transition-colors whitespace-nowrap`;
+      });
+
+      const invSheet = appData.sheets['Inversores'];
+      const comSheet = appData.sheets['Commitments'];
+      const oppSheetName = appData.sheets['Oportunidades'] ? 'Oportunidades' : 'Rondas';
+      const oppSheet = appData.sheets[oppSheetName];
+      const fluSheet = appData.sheets['Flujos'];
+      const invIntSheet = appData.sheets['Inversiones Internas'];
+      
+      const hoy = new Date();
+      const mesActual = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}`;
+
+      if(tabName === 'inteligencia') {
+          window.renderInteligenciaTab(container);
+      } 
+      //... (Dentro de window.cambiarDashTab)
+      else if (tabName === 'flujos') {
+          if(!fluSheet || !comSheet) return container.innerHTML = '<p class="text-gray-500">Faltan datos de Flujos o Inversiones.</p>';
+          
+          let cIdxRonda = window.getColIdx('Commitments', 'com_ronda', 'ronda');
+          let cIdxFecha = window.getColIdx('Commitments', 'com_fecha', 'fecha');
+          let cIdxMontoC = window.getColIdx('Commitments', 'com_monto', 'monto');
+          let cIdxVenc = window.getColIdx('Commitments', 'com_vencimiento', 'vencimiento');
+          let cIdxEstado = window.getColIdx('Commitments', 'com_estado', 'estado');
+          let cIdxCirculo = window.getColIdx('Commitments', 'com_circulo', 'círculo');
+          let cIdxTasaAp = comSheet.headers.findIndex(h => h.toLowerCase().includes('tasa apli') || h.toLowerCase().includes('tna'));
+
+          let fIdxFecha = window.getColIdx('Flujos', 'flu_fecha', 'fecha');
+          let fIdxTipo = window.getColIdx('Flujos', 'flu_tipo', 'tipo');
+          let fIdxMonto = window.getColIdx('Flujos', 'flu_monto', 'monto');
+          
+          let iIdxMonto = window.getColIdx('Inversiones Internas', 'int_monto', 'monto');
+          let iIdxVenc = window.getColIdx('Inversiones Internas', 'int_venc', 'vencimiento');
+          let iIdxRetorno = window.getColIdx('Inversiones Internas', 'int_retorno', 'retorno');
+          let iIdxEstado = window.getColIdx('Inversiones Internas', 'int_estado', 'estado');
+
+          let hOpp = oppSheet ? oppSheet.headers : [];
+          let oIdxTasaOro = hOpp.findIndex(h => h.toLowerCase().includes('tasa') && h.toLowerCase().includes('oro'));
+          let oIdxTasaPlata = hOpp.findIndex(h => h.toLowerCase().includes('tasa') && h.toLowerCase().includes('plata'));
+          let oIdxTasaBronce = hOpp.findIndex(h => h.toLowerCase().includes('tasa') && h.toLowerCase().includes('bronce'));
+          let oIdxTasaGral = hOpp.findIndex(h => h.toLowerCase().includes('tasa') && !h.toLowerCase().includes('oro') && !h.toLowerCase().includes('plata') && !h.toLowerCase().includes('bronce'));
+
+          let oppMap = {};
+          if(oppSheet) {
+              oppSheet.rows.forEach(r => {
+                  oppMap[r[0]] = {
+                      tasaOro: oIdxTasaOro > -1 ? window.parseTasa(r[oIdxTasaOro]) : 0,
+                      tasaPlata: oIdxTasaPlata > -1 ? window.parseTasa(r[oIdxTasaPlata]) : 0,
+                      tasaBronce: oIdxTasaBronce > -1 ? window.parseTasa(r[oIdxTasaBronce]) : 0,
+                      tasaGral: oIdxTasaGral > -1 ? window.parseTasa(r[oIdxTasaGral]) : 0
+                  };
+              });
+          }
+
+          let timeFilter = window.currentFlujoFilter || 'next6Months'; 
+          let scaleType = window.currentScaleType || 'linear';
+          let isLogScale = scaleType === 'logarithmic';
+          let startDate = new Date(); let endDate = new Date();
+          
+          switch(timeFilter) {
+              case 'currentMonth': startDate = new Date(hoy.getFullYear(), hoy.getMonth(), 1); endDate = new Date(hoy.getFullYear(), hoy.getMonth() + 1, 0); break;
+              case 'lastQuarter': startDate = new Date(hoy.getFullYear(), hoy.getMonth() - 3, 1); endDate = new Date(hoy.getFullYear(), hoy.getMonth() + 1, 0); break;
+              case 'next6Months': startDate = new Date(hoy.getFullYear(), hoy.getMonth() - 1, 1); endDate = new Date(hoy.getFullYear(), hoy.getMonth() + 6, 0); break;
+              case 'next12Months': startDate = new Date(hoy.getFullYear(), hoy.getMonth() - 1, 1); endDate = new Date(hoy.getFullYear(), hoy.getMonth() + 12, 0); break;
+              case 'currentYear': startDate = new Date(hoy.getFullYear(), 0, 1); endDate = new Date(hoy.getFullYear(), 11, 31); break;
+              case 'all':
+                  let minD = new Date(); let maxD = new Date();
+                  comSheet.rows.forEach(r => { if(cIdxFecha > -1) { let fd = new Date(r[cIdxFecha]); if(!isNaN(fd) && fd < minD) minD = fd; } if(cIdxVenc > -1) { let fv = new Date(r[cIdxVenc]); if(!isNaN(fv) && fv > maxD) maxD = fv; }});
+                  fluSheet.rows.forEach(r => { if(fIdxFecha > -1) { let fd = new Date(r[fIdxFecha]); if(!isNaN(fd) && fd < minD) minD = fd; }});
+                  if(invIntSheet) invIntSheet.rows.forEach(r => { if(iIdxVenc > -1) { let fv = new Date(r[iIdxVenc]); if(!isNaN(fv) && fv > maxD) maxD = fv; }});
+                  startDate = new Date(minD.getFullYear(), minD.getMonth(), 1); endDate = new Date(maxD.getFullYear(), maxD.getMonth() + 1, 0); break;
+          }
+
+          let chartStart = new Date(startDate.getFullYear(), startDate.getMonth(), 1);
+          let chartEnd = new Date(endDate.getFullYear(), endDate.getMonth(), 1);
+
+          comSheet.rows.forEach(r => {
+              let est = cIdxEstado > -1 ? (r[cIdxEstado]||'').toString() : 'activo';
+              if(!window.isRecordClosed(est)) {
+                  if(cIdxVenc > -1 && r[cIdxVenc]) { let fVenc = new Date(r[cIdxVenc]); if(!isNaN(fVenc) && fVenc > chartEnd) chartEnd = new Date(fVenc.getFullYear(), fVenc.getMonth(), 1); }
+              }
+          });
+          if(invIntSheet) invIntSheet.rows.forEach(r => {
+              let est = iIdxEstado > -1 ? (r[iIdxEstado]||'').toString() : 'activa';
+              if(!window.isRecordClosed(est)) {
+                  if(iIdxVenc > -1 && r[iIdxVenc]) { let fVenc = new Date(r[iIdxVenc]); if(!isNaN(fVenc) && fVenc > chartEnd) chartEnd = new Date(fVenc.getFullYear(), fVenc.getMonth(), 1); }
+              }
+          });
+          
+          let maxFuture = new Date(hoy.getFullYear() + 5, 11, 31); if (chartEnd > maxFuture) chartEnd = maxFuture;
+          let timelineData = {}; let dCursor = new Date(chartStart); let safetyCounter = 0;
+          while(dCursor <= chartEnd && safetyCounter < 120) { timelineData[dCursor.toISOString().substring(0, 7)] = { ingresos: 0, salidas: 0, ingresosInt: 0, salidasInt: 0, vencExt: 0, vencInt: 0 }; dCursor.setMonth(dCursor.getMonth() + 1); safetyCounter++; }
+
+          let capInvertido = 0, capRetirado = 0, numOps = 0;
+
+          comSheet.rows.forEach(r => {
+              if(cIdxFecha < 0 || cIdxMontoC < 0) return; let fRow = new Date(r[cIdxFecha]); if(isNaN(fRow)) return;
+              let mKey = fRow.toISOString().substring(0, 7); let inRange = (fRow >= startDate && fRow <= endDate); let monto = parseFloat(r[cIdxMontoC]) || 0;
+              if(inRange) capInvertido += monto; if(timelineData[mKey]) timelineData[mKey].ingresos += monto;
+          });
+
+          fluSheet.rows.forEach(r => {
+              if(fIdxFecha < 0 || fIdxMonto < 0) return; let fRow = new Date(r[fIdxFecha]); if(isNaN(fRow)) return;
+              let mKey = fRow.toISOString().substring(0, 7); let inRange = (fRow >= startDate && fRow <= endDate);
+              let monto = parseFloat(r[fIdxMonto]) || 0; let tipo = fIdxTipo > -1 ? (r[fIdxTipo]||'').toString().toLowerCase() : '';
+              if(inRange) numOps++;
+              
+              if(tipo.includes('interno') && !tipo.includes('spread')) {
+                  if(monto < 0) { if(inRange) capRetirado += Math.abs(monto); if(timelineData[mKey]) timelineData[mKey].salidasInt -= Math.abs(monto); } 
+                  else { if(inRange) capInvertido += Math.abs(monto); if(timelineData[mKey]) timelineData[mKey].ingresosInt += Math.abs(monto); }
+              } 
+              else if(tipo.includes('spread')) {
+                  if(inRange) capInvertido += Math.abs(monto); if(timelineData[mKey]) timelineData[mKey].ingresosInt += Math.abs(monto); 
+              }
+              else {
+                  if(tipo.includes('retiro') || tipo.includes('amorti') || monto < 0) { if(inRange) capRetirado += Math.abs(monto); if(timelineData[mKey]) timelineData[mKey].salidas -= Math.abs(monto); }
+              }
+          });
+
+          comSheet.rows.forEach(r => {
+              let est = cIdxEstado > -1 ? (r[cIdxEstado]||'').toString() : 'activo';
+              if(!window.isRecordClosed(est)) {
+                  if(cIdxVenc > -1 && r[cIdxVenc]) {
+                      let fRow = new Date(r[cIdxVenc]);
+                      if(!isNaN(fRow)) {
+                          let mesVenc = fRow.toISOString().substring(0, 7);
+                          if(timelineData[mesVenc]) {
+                              let montoInv = parseFloat(r[cIdxMontoC]) || 0; 
+                              let rId = r[cIdxRonda] ? r[cIdxRonda].toString().split(' - ')[0] : '';
+                              let circuloStr = cIdxCirculo > -1 ? (r[cIdxCirculo]||'').toString().toLowerCase() : '';
+                              
+                              let tasa = 0;
+                              if(cIdxTasaAp > -1 && r[cIdxTasaAp] !== '') {
+                                  tasa = window.parseTasa(r[cIdxTasaAp]);
+                              } else {
+                                  let rData = oppMap[rId];
+                                  if(rData) {
+                                      if(circuloStr.includes('oro')) tasa = rData.tasaOro;
+                                      else if(circuloStr.includes('plata')) tasa = rData.tasaPlata;
+                                      else if(circuloStr.includes('bronce')) tasa = rData.tasaBronce;
+                                      else tasa = rData.tasaGral;
+                                  }
+                              }
+
+                              timelineData[mesVenc].vencExt -= (montoInv + (montoInv * tasa)); 
+                          }
+                      }
+                  }
+              }
+          });
+
+          if(invIntSheet) invIntSheet.rows.forEach(r => {
+              let est = iIdxEstado > -1 ? (r[iIdxEstado]||'').toString() : 'activa';
+              if(!window.isRecordClosed(est)) {
+                  if(iIdxVenc > -1 && r[iIdxVenc]) {
+                      let fRow = new Date(r[iIdxVenc]);
+                      if(!isNaN(fRow)) {
+                          let mesVenc = fRow.toISOString().substring(0, 7);
+                          if(timelineData[mesVenc]) {
+                              let montoInv = parseFloat(r[iIdxMonto]) || 0; let tasa = window.parseTasa(r[iIdxRetorno]);
+                              timelineData[mesVenc].vencInt += (montoInv + (montoInv * tasa)); 
+                          }
+                      }
+                  }
+              }
+          });
+
+          let liquidez = capInvertido - capRetirado;
+
+          const monthNames = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"];
+          let chartLabels = []; let dataIngresos = []; let dataSalidas = []; let dataIngresosInt = []; let dataSalidasInt = []; let dataVencExt = []; let dataVencInt = [];
+          
+          Object.keys(timelineData).sort().forEach(k => {
+              let [y, m] = k.split('-'); chartLabels.push(`${monthNames[parseInt(m)-1]} ${y}`);
+              dataIngresos.push(timelineData[k].ingresos); dataIngresosInt.push(timelineData[k].ingresosInt); dataVencInt.push(timelineData[k].vencInt); 
+              let multiplier = isLogScale ? -1 : 1;
+              dataSalidas.push(timelineData[k].salidas === 0 && isLogScale ? null : timelineData[k].salidas * multiplier);
+              dataSalidasInt.push(timelineData[k].salidasInt === 0 && isLogScale ? null : timelineData[k].salidasInt * multiplier);
+              dataVencExt.push(timelineData[k].vencExt === 0 && isLogScale ? null : timelineData[k].vencExt * multiplier);
+          });
+
+          container.innerHTML = `
+            <div class="flex flex-wrap justify-between items-center mb-6 gap-4">
+                <h3 class="font-bold text-lg text-gray-800"><i class="fa-solid fa-filter mr-2 text-blue-500"></i> Análisis de Liquidez y Flujos</h3>
+                <div class="flex gap-2">
+                    <select id="chartScaleType" class="border border-gray-300 rounded-lg px-3 py-2 text-sm outline-none bg-white shadow-sm" onchange="window.currentScaleType = this.value; window.cambiarDashTab('flujos')">
+                        <option value="linear" ${scaleType==='linear'?'selected':''}>Escala Lineal</option>
+                        <option value="logarithmic" ${scaleType==='logarithmic'?'selected':''}>Escala Logarítmica</option>
+                    </select>
+                    <select id="flujoTimeFilter" class="border border-gray-300 rounded-lg px-4 py-2 font-bold text-sm outline-none bg-white shadow-sm" onchange="window.currentFlujoFilter = this.value; window.cambiarDashTab('flujos')">
+                        <option value="currentMonth" ${timeFilter==='currentMonth'?'selected':''}>Mes Actual</option>
+                        <option value="lastQuarter" ${timeFilter==='lastQuarter'?'selected':''}>Último Trimestre</option>
+                        <option value="currentYear" ${timeFilter==='currentYear'?'selected':''}>Año Actual</option>
+                        <option value="next6Months" ${timeFilter==='next6Months'?'selected':''}>Próximos 6 Meses (Proyección)</option>
+                        <option value="next12Months" ${timeFilter==='next12Months'?'selected':''}>Próximo Año (Proyección)</option>
+                        <option value="all" ${timeFilter==='all'?'selected':''}>Histórico + Futuro Completo</option>
+                    </select>
+                </div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-6 mb-8">
+                <div class="bg-white p-5 rounded-xl border border-gray-200 shadow-sm border-l-4 border-l-green-500"><p class="text-xs text-gray-500 font-bold uppercase mb-1">Ingresos y Spreads</p><h3 class="text-2xl font-bold text-gray-800">${window.formatearMoneda(capInvertido)}</h3></div>
+                <div class="bg-white p-5 rounded-xl border border-gray-200 shadow-sm border-l-4 border-l-red-500"><p class="text-xs text-gray-500 font-bold uppercase mb-1">Salidas Reales</p><h3 class="text-2xl font-bold text-gray-800">${window.formatearMoneda(capRetirado)}</h3></div>
+                <div class="bg-white p-5 rounded-xl border border-gray-200 shadow-sm border-l-4 border-l-blue-500"><p class="text-xs text-gray-500 font-bold uppercase mb-1">Liquidez Neta Seleccionada</p><h3 class="text-2xl font-bold text-gray-800">${window.formatearMoneda(liquidez)}</h3></div>
+                <div class="bg-white p-5 rounded-xl border border-gray-200 shadow-sm border-l-4 border-l-purple-500"><p class="text-xs text-gray-500 font-bold uppercase mb-1">Operaciones en el Filtro</p><h3 class="text-2xl font-bold text-gray-800">${numOps}</h3></div>
+            </div>
+            <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
+                <div class="w-full overflow-x-auto pb-4"><div style="min-width: ${Math.max(600, chartLabels.length * 60)}px; height: 360px;"><canvas id="chartWall"></canvas></div></div>
+            </div>
+          `;
+
+          setTimeout(() => {
+              const ctxW = document.getElementById('chartWall').getContext('2d');
+              dashboardCharts.push(new Chart(ctxW, {
+                  type: 'bar',
+                  data: {
+                      labels: chartLabels,
+                      datasets: [
+                          { label: 'Ingreso Inversores', data: dataIngresos, backgroundColor: '#22c55e', borderRadius: 4 },
+                          { label: 'Retorno y Spread Int.', data: dataIngresosInt, backgroundColor: '#14532d', borderRadius: 4 },
+                          { label: 'Proyección Ingreso Int.', data: dataVencInt, backgroundColor: '#334155', borderRadius: 4 }, 
+                          { label: 'Pago Inversores', data: dataSalidas, backgroundColor: '#ef4444', borderRadius: 4 },
+                          { label: 'Despliegue Interno', data: dataSalidasInt, backgroundColor: '#7f1d1d', borderRadius: 4 }, 
+                          { label: 'Proyección Pago Ext.', data: dataVencExt, backgroundColor: '#cbd5e1', borderRadius: 4 } 
+                      ]
+                  },
+                  options: { responsive: true, maintainAspectRatio: false, scales: { x: { stacked: !isLogScale }, y: { type: scaleType, stacked: !isLogScale, ticks: { callback: function(value) { return '$' + value.toLocaleString('es-AR'); } } } }, plugins: { tooltip: { callbacks: { label: function(context) { return context.dataset.label + ': $' + Math.abs(context.raw).toLocaleString('es-AR'); } } } } }
+              }));
+          }, 100);
+      }
+      else if (tabName === 'inversiones') {
+          if(!comSheet) return container.innerHTML = '<p class="text-gray-500">Faltan datos de Inversiones.</p>';
+          let cIdxEstado = window.getColIdx('Commitments', 'com_estado', 'estado');
+          let cIdxFecha = window.getColIdx('Commitments', 'com_fecha', 'fecha');
+          let cIdxMonto = window.getColIdx('Commitments', 'com_monto', 'monto');
+
+          let activas = 0, altasMes = 0, capitalTotal = 0;
+          let renovados = 0, retirados = 0;
+
+          comSheet.rows.forEach(r => {
+              let est = cIdxEstado > -1 ? (r[cIdxEstado]||'').toString().toLowerCase() : 'activo';
+              let monto = cIdxMonto > -1 ? parseFloat(r[cIdxMonto]) || 0 : 0;
+              let fecha = cIdxFecha > -1 ? (r[cIdxFecha]||'').toString() : '';
+
+              if(!window.isRecordClosed(est)) { activas++; capitalTotal += monto; }
+              if(fecha.startsWith(mesActual)) altasMes++;
+              
+              if(est.includes('renov')) renovados++;
+              if(est.includes('retir') || est.includes('finaliz') || est.includes('cancel')) retirados++;
+          });
+
+          let totalCerrados = renovados + retirados;
+          let rolloverRate = totalCerrados > 0 ? ((renovados / totalCerrados) * 100).toFixed(1) + '%' : 'Sin cierres';
+
+          container.innerHTML = `
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
+                <div class="bg-white p-5 rounded-xl border border-gray-200 shadow-sm border-l-4 border-l-orange-500"><p class="text-sm text-gray-500 font-bold uppercase mb-1">Altas del Mes</p><h3 class="text-3xl font-bold text-gray-800">${altasMes}</h3></div>
+                <div class="bg-white p-5 rounded-xl border border-gray-200 shadow-sm border-l-4 border-l-blue-500"><p class="text-sm text-gray-500 font-bold uppercase mb-1">Inversiones Activas</p><h3 class="text-3xl font-bold text-gray-800">${activas}</h3></div>
+                <div class="bg-white p-5 rounded-xl border border-gray-200 shadow-sm border-l-4 border-l-green-500"><p class="text-sm text-gray-500 font-bold uppercase mb-1">Capital Trabajando</p><h3 class="text-3xl font-bold text-gray-800">${window.formatearMoneda(capitalTotal)}</h3></div>
+                <div class="bg-white p-5 rounded-xl border border-gray-200 shadow-sm border-l-4 border-l-purple-500"><p class="text-sm text-gray-500 font-bold uppercase mb-1" title="Inversores que reinvierten al vencer (Base: ${totalCerrados} cierres)">Tasa Rollover</p><h3 class="text-3xl font-bold text-gray-800">${rolloverRate}</h3></div>
+            </div>
+            <div class="bg-white p-8 rounded-xl border border-gray-200 shadow-sm flex items-center justify-center h-64 text-center">
+                <div>
+                  <i class="fa-solid fa-handshake text-6xl text-gray-200 mb-4"></i>
+                  <h3 class="text-xl font-bold text-gray-700">Módulo de Inversiones</h3>
+                  <p class="text-gray-500">Métricas principales calculadas. Para detalles avanzados utiliza la pestaña Inteligencia Inversores.</p>
+                </div>
+            </div>
+          `;
+      }
+      else if (tabName === 'rondas') {
+          if(!oppSheet || !comSheet) return container.innerHTML = '<p class="text-gray-500">Faltan datos de Rondas o Inversiones.</p>';
+          
+          let oIdxEstado = window.getColIdx(oppSheetName, 'rnd_estado', 'estado');
+          let oIdxMontoObj = window.getColIdx(oppSheetName, 'rnd_objetivo', 'objetivo');
+          let cIdxRonda = window.getColIdx('Commitments', 'com_ronda', 'ronda');
+          let cIdxMonto = window.getColIdx('Commitments', 'com_monto', 'monto');
+          let cIdxInv = window.getColIdx('Commitments', 'com_inversor', 'inversor');
+          let cIdxEstado = window.getColIdx('Commitments', 'com_estado', 'estado');
+          let idxPerfilInv = window.getColIdx('Inversores', 'inv_perfil', 'perfil');
+
+          let rondasActivas = 0;
+          let rondasStats = {}; 
+
+          oppSheet.rows.forEach(r => {
+              let id = r[0]; let nombre = r[1];
+              let estado = oIdxEstado > -1 ? (r[oIdxEstado]||'').toString().toLowerCase() : 'abierta';
+              let objetivo = oIdxMontoObj > -1 ? parseFloat(r[oIdxMontoObj]) || 0 : 0;
+              
+              if(estado.includes('abierta') || estado === '' || estado.includes('activa')) rondasActivas++;
+              rondasStats[id] = { nombre: nombre, objetivo: objetivo, recaudado: 0, inversores: new Set(), calificados: new Set(), nocalificados: new Set() };
+          });
+
+          if(cIdxRonda > -1) {
+              comSheet.rows.forEach(r => {
+                  let rId = r[cIdxRonda] ? r[cIdxRonda].toString().split(' - ')[0] : null;
+                  let est = cIdxEstado > -1 ? (r[cIdxEstado]||'').toString() : 'activo';
+                  let invRaw = r[cIdxInv] ? r[cIdxInv].toString() : '';
+                  let invId = invRaw.split(' - ')[0];
+
+                  if(rId && rondasStats[rId] && !window.isRecordClosed(est)) {
+                      if(cIdxMonto > -1) rondasStats[rId].recaudado += parseFloat(r[cIdxMonto]) || 0;
+                      if(invId) {
+                          rondasStats[rId].inversores.add(invId);
+                          if(invSheet && idxPerfilInv > -1) {
+                              let invRow = invSheet.rows.find(ir => ir[0] === invId);
+                              if(invRow) {
+                                  let perfil = (invRow[idxPerfilInv]||'').toString().toLowerCase();
+                                  if(perfil.includes('no calif') || perfil.includes('retail')) rondasStats[rId].nocalificados.add(invId);
+                                  else if(perfil.includes('calif')) rondasStats[rId].calificados.add(invId);
+                              }
+                          }
+                      }
+                  }
+              });
+          }
+
+          let barsHtml = '';
+          for(let rId in rondasStats) {
+              let s = rondasStats[rId];
+              let pct = s.objetivo > 0 ? Math.min((s.recaudado / s.objetivo) * 100, 100).toFixed(1) : 0;
+              let colorBar = pct >= 100 ? 'bg-green-500' : 'bg-orange-500';
+              barsHtml += `
+                <div class="mb-6 bg-gray-50 p-4 rounded-lg border border-gray-200">
+                    <div class="flex justify-between items-center mb-2">
+                        <span class="font-bold text-gray-800 text-lg">${s.nombre}</span>
+                        <span class="font-bold text-gray-700 text-lg">${pct}% <span class="text-sm font-normal text-gray-500">(${window.formatearMoneda(s.recaudado)} / ${window.formatearMoneda(s.objetivo)})</span></span>
+                    </div>
+                    <div class="w-full bg-gray-300 rounded-full h-3 mb-3"><div class="${colorBar} h-3 rounded-full" style="width: ${pct}%"></div></div>
+                    <div class="flex gap-4 text-xs text-gray-600 font-medium mt-2">
+                        <span class="bg-white px-2 py-1 rounded shadow-sm border"><i class="fa-solid fa-users mr-1 text-blue-500"></i> Total Inv: ${s.inversores.size}</span>
+                        <span class="bg-white px-2 py-1 rounded shadow-sm border"><i class="fa-solid fa-user-tie mr-1 text-green-500"></i> Calificados: ${s.calificados.size}</span>
+                        <span class="bg-white px-2 py-1 rounded shadow-sm border"><i class="fa-solid fa-user mr-1 text-red-400"></i> No Calificados: ${s.nocalificados.size}</span>
+                    </div>
+                </div>
+              `;
+          }
+
+          container.innerHTML = `
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                <div class="bg-white p-5 rounded-xl border border-gray-200 shadow-sm border-l-4 border-l-blue-500"><p class="text-sm text-gray-500 font-bold uppercase mb-1">Rondas Activas</p><h3 class="text-3xl font-bold text-gray-800">${rondasActivas}</h3></div>
+                <div class="bg-white p-5 rounded-xl border border-gray-200 shadow-sm border-l-4 border-l-purple-500"><p class="text-sm text-gray-500 font-bold uppercase mb-1">Total Rondas Históricas</p><h3 class="text-3xl font-bold text-gray-800">${oppSheet.rows.length}</h3></div>
+            </div>
+            <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
+                <h4 class="font-bold text-gray-700 mb-6 border-b pb-2"><i class="fa-solid fa-bars-progress mr-2 text-orange-500"></i> Fondeo y Límite de Inversores (RG 1016)</h4>
+                <div class="max-w-4xl">${barsHtml || '<p class="text-gray-500">No hay rondas registradas.</p>'}</div>
+            </div>
+          `;
+      }
+      // PESTAÑA: ALERTAS
+      else if (tabName === 'alertas') {
+          if(!comSheet) return container.innerHTML = '<p class="text-gray-500">Faltan datos de Inversiones.</p>';
+          
+          const idxEstado = comSheet.headers.indexOf('Estado Alerta');
+          const idxVenc = window.getColIdx('Commitments', 'com_vencimiento', 'vencimiento');
+          const idxRecontactoNum = comSheet.headers.indexOf('Veces Recontactado');
+          const cIdxEstado = window.getColIdx('Commitments', 'com_estado', 'estado');
+
+          let statsActivos = {}; (appData.config.alertPhases.activos||[]).forEach(p => statsActivos[p.name] = 0);
+          statsActivos['Futuro'] = 0;
+          let statsRecontactos = {}; (appData.config.alertPhases.recontactos||[]).forEach(p => statsRecontactos[p.name] = 0);
+          statsRecontactos['Reciente'] = 0;
+
+          let riesgoFuga = 0, totalRecontactosNum = 0, totalInversoresRecontactados = 0;
+
+          comSheet.rows.forEach(r => {
+             let estAlerta = (r[idxEstado]||'').toString();
+             let estGeneral = cIdxEstado > -1 ? (r[cIdxEstado]||'').toString() : 'activo';
+             
+             if(window.isRecordClosed(estGeneral) || window.isRecordClosed(estAlerta)) return; 
+
+             let isVencido = false;
+             if(idxVenc > -1 && r[idxVenc]) {
+                 let fVenc = new Date(r[idxVenc]);
+                 if(!isNaN(fVenc)) {
+                     fVenc.setHours(0,0,0,0); let dHoy = new Date(); dHoy.setHours(0,0,0,0);
+                     let diff = Math.ceil((fVenc - dHoy) / (1000 * 60 * 60 * 24));
+                     if(dHoy >= fVenc) isVencido = true;
+                     
+                     if(estAlerta !== 'Recontactado') {
+                         let f = window.obtenerFaseActivos(diff);
+                         if(statsActivos[f.name] !== undefined) statsActivos[f.name]++;
+                     }
+                 }
+             }
+
+             let recNum = parseInt(r[idxRecontactoNum]) || 0;
+             if(estAlerta === 'Recontactado') {
+                 let idxRecontactoDate = comSheet.headers.indexOf('Último Recontacto');
+                 let diffR = 0;
+                 if(idxRecontactoDate > -1 && r[idxRecontactoDate]) {
+                     let fRec = new Date(r[idxRecontactoDate]); 
+                     if(!isNaN(fRec)) {
+                         fRec.setHours(0,0,0,0); let dHoy = new Date(); dHoy.setHours(0,0,0,0);
+                         diffR = Math.ceil((dHoy - fRec) / (1000 * 60 * 60 * 24));
+                     }
+                 }
+                 let f = window.obtenerFaseRecontacto(diffR);
+                 if(statsRecontactos[f.name] !== undefined) statsRecontactos[f.name]++;
+                 
+                 totalRecontactosNum += recNum;
+                 totalInversoresRecontactados++;
+             }
+
+             if(isVencido && recNum === 0 && estAlerta !== 'Recontactado') riesgoFuga++;
+          });
+
+          let mediaRecontactos = totalInversoresRecontactados > 0 ? (totalRecontactosNum / totalInversoresRecontactados).toFixed(1) : 0;
+
+          let actHtml = Object.keys(statsActivos).map(k => `<div class="flex justify-between p-3 border-b border-gray-100"><span class="text-gray-600">${k}</span><span class="font-bold text-gray-800">${statsActivos[k]}</span></div>`).join('');
+          let recHtml = Object.keys(statsRecontactos).map(k => `<div class="flex justify-between p-3 border-b border-gray-100"><span class="text-gray-600">${k}</span><span class="font-bold text-gray-800">${statsRecontactos[k]}</span></div>`).join('');
+
+          container.innerHTML = `
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                <div class="bg-red-50 p-5 rounded-xl border border-red-200 shadow-sm flex items-center justify-between">
+                    <div><p class="text-sm text-red-600 font-bold uppercase mb-1">Riesgo Crítico de Fuga</p><p class="text-xs text-red-400">Vencidos sin ningún recontacto</p></div>
+                    <h3 class="text-4xl font-bold text-red-600">${riesgoFuga}</h3>
+                </div>
+                <div class="bg-blue-50 p-5 rounded-xl border border-blue-200 shadow-sm flex items-center justify-between">
+                    <div><p class="text-sm text-blue-600 font-bold uppercase mb-1">Media de Gestión</p><p class="text-xs text-blue-400">Recontactos por Inversor</p></div>
+                    <h3 class="text-4xl font-bold text-blue-600">${mediaRecontactos} <span class="text-lg text-blue-400 font-normal">veces</span></h3>
+                </div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
+                    <h4 class="font-bold text-gray-700 mb-4 border-b pb-2"><i class="fa-solid fa-clock text-orange-500 mr-2"></i> Próximos a Vencer (Embudo)</h4>
+                    <div class="space-y-1">${actHtml}</div>
+                </div>
+                <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
+                    <h4 class="font-bold text-gray-700 mb-4 border-b pb-2"><i class="fa-solid fa-headset text-blue-500 mr-2"></i> Estado de Recontactos</h4>
+                    <div class="space-y-1">${recHtml}</div>
+                </div>
+            </div>
+          `;
+      }
+    }
+
+    // --- RENDER TABLA INTELIGENCIA Y SCORING ---
+    window.renderInteligenciaTab = function(container) {
+        let invData = window.calculateInvestorMetrics();
+        
+        invData.sort((a, b) => {
+            let vA = a[intelSortState.col]; let vB = b[intelSortState.col];
+            if(vA < vB) return intelSortState.asc ? -1 : 1;
+            if(vA > vB) return intelSortState.asc ? 1 : -1;
+            return 0;
+        });
+
+        let headersHtml = `
+            <th class="px-4 py-3 cursor-pointer hover:bg-gray-200" onclick="window.sortIntel('name')">Inversor ${intelSortState.col==='name'?(intelSortState.asc?'↑':'↓'):''}</th>
+            <th class="px-4 py-3 cursor-pointer hover:bg-gray-200" onclick="window.sortIntel('aum')">AUM Total ${intelSortState.col==='aum'?(intelSortState.asc?'↑':'↓'):''}</th>
+            <th class="px-4 py-3 cursor-pointer hover:bg-gray-200" onclick="window.sortIntel('ticketMedio')">Ticket Medio ${intelSortState.col==='ticketMedio'?(intelSortState.asc?'↑':'↓'):''}</th>
+            <th class="px-4 py-3 cursor-pointer hover:bg-gray-200" onclick="window.sortIntel('maxT')">Max Ticket ${intelSortState.col==='maxT'?(intelSortState.asc?'↑':'↓'):''}</th>
+            <th class="px-4 py-3 cursor-pointer hover:bg-gray-200" onclick="window.sortIntel('invCount')">Ops ${intelSortState.col==='invCount'?(intelSortState.asc?'↑':'↓'):''}</th>
+            <th class="px-4 py-3 cursor-pointer hover:bg-gray-200" onclick="window.sortIntel('gananciaPct')">% Ganancia ${intelSortState.col==='gananciaPct'?(intelSortState.asc?'↑':'↓'):''}</th>
+            <th class="px-4 py-3 cursor-pointer hover:bg-gray-200" onclick="window.sortIntel('cumplimientoPct')">% Cumpl. ${intelSortState.col==='cumplimientoPct'?(intelSortState.asc?'↑':'↓'):''}</th>
+            <th class="px-4 py-3 cursor-pointer hover:bg-gray-200" onclick="window.sortIntel('promedioRecontactos')">Gestiones ${intelSortState.col==='promedioRecontactos'?(intelSortState.asc?'↑':'↓'):''}</th>
+            <th class="px-4 py-3 cursor-pointer hover:bg-gray-200" onclick="window.sortIntel('horizontePonderado')">Horiz. Disp. ${intelSortState.col==='horizontePonderado'?(intelSortState.asc?'↑':'↓'):''}</th>
+            <th class="px-4 py-3 cursor-pointer hover:bg-gray-200" onclick="window.sortIntel('ltv')">LTV Real ${intelSortState.col==='ltv'?(intelSortState.asc?'↑':'↓'):''}</th>
+            <th class="px-4 py-3 text-center">Acción</th>
+        `;
+
+        let rowsHtml = invData.length === 0 ? `<tr><td colspan="11" class="text-center p-6 text-gray-500">No hay inversores con actividad registrada.</td></tr>` : invData.map(m => `
+            <tr class="hover:bg-slate-50 transition-colors border-b border-gray-100 whitespace-nowrap">
+                <td class="px-4 py-3 font-bold text-gray-800">${window.limpiarTextoID(m.name)}</td>
+                <td class="px-4 py-3 text-blue-700 font-mono font-bold">${window.formatearMoneda(m.aum)}</td>
+                <td class="px-4 py-3 font-mono">${window.formatearMoneda(m.ticketMedio)}</td>
+                <td class="px-4 py-3 font-mono text-gray-500">${window.formatearMoneda(m.maxT)}</td>
+                <td class="px-4 py-3 text-center font-bold text-gray-600">${m.invCount}</td>
+                <td class="px-4 py-3 font-bold ${m.gananciaPct > 0 ? 'text-green-600' : 'text-gray-500'}">${m.gananciaPct.toFixed(1)}%</td>
+                <td class="px-4 py-3 font-bold ${m.cumplimientoPct >= 90 ? 'text-green-600' : (m.cumplimientoPct >= 50 ? 'text-orange-500' : 'text-red-500')}">${m.cumplimientoPct.toFixed(0)}%</td>
+                <td class="px-4 py-3 text-center text-gray-600">${m.promedioRecontactos.toFixed(1)}</td>
+                <td class="px-4 py-3 text-center font-mono text-gray-700">${m.horizontePonderado.toFixed(0)} d</td>
+                <td class="px-4 py-3 font-mono font-bold text-purple-600">${window.formatearMoneda(m.ltv)}</td>
+                <td class="px-4 py-3 text-center"><button onclick="window.openInvestorProfile('${m.id}')" class="bg-slate-800 text-white px-3 py-1 rounded shadow hover:bg-slate-700 text-xs transition"><i class="fa-solid fa-eye mr-1"></i> Perfil</button></td>
+            </tr>
+        `).join('');
+
+        container.innerHTML = `
+            <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
+                <h3 class="font-bold text-lg text-gray-800 mb-4"><i class="fa-solid fa-brain text-purple-600 mr-2"></i> Scoring y Comportamiento de Inversores</h3>
+                <p class="text-sm text-gray-600 mb-6">Métricas calculadas en tiempo real cruzando datos de Commitments, Flujos y Oportunidades.</p>
+                <div class="overflow-x-auto rounded-lg border border-gray-200">
+                    <table class="w-full text-left text-sm">
+                        <thead class="bg-gray-100 text-gray-700">${headersHtml}</thead>
+                        <tbody>${rowsHtml}</tbody>
+                    </table>
+                </div>
+            </div>
+        `;
+    }
+
+    window.sortIntel = function(col) {
+        if(intelSortState.col === col) intelSortState.asc = !intelSortState.asc;
+        else { intelSortState.col = col; intelSortState.asc = false; }
+        window.cambiarDashTab('inteligencia');
+    }
+
+    // --- MODAL PERFIL INDIVIDUAL (KYC Y METRICAS) ---
+    window.openInvestorProfile = function(invId) {
+        let metricsArray = window.calculateInvestorMetrics();
+        let m = metricsArray.find(x => x.id === invId);
+        if(!m) return;
+
+        let invSheet = appData.sheets['Inversores'];
+        let rawData = m.rawData;
+        let idxKYCEstado = window.getColIdx('Inversores', '', 'estado kyc');
+        let idxKYCLink = window.getColIdx('Inversores', '', 'link kyc');
+
+        let kycBadge = '<span class="px-2 py-1 bg-gray-200 text-gray-600 rounded text-xs font-bold">Sin Datos</span>';
+        let kycLinkBtn = '';
+
+        if(idxKYCEstado > -1 && rawData[idxKYCEstado]) {
+            let est = rawData[idxKYCEstado].toString().toLowerCase();
+            if(est === 'verificado' || est === 'sí' || est === 'si') kycBadge = '<span class="px-2 py-1 bg-green-100 text-green-700 rounded text-xs font-bold"><i class="fa-solid fa-check-circle mr-1"></i>KYC Verificado</span>';
+            else if(est.includes('rechazado')) kycBadge = '<span class="px-2 py-1 bg-red-100 text-red-700 rounded text-xs font-bold"><i class="fa-solid fa-triangle-exclamation mr-1"></i>KYC Rechazado</span>';
+            else kycBadge = '<span class="px-2 py-1 bg-orange-100 text-orange-700 rounded text-xs font-bold"><i class="fa-solid fa-clock mr-1"></i>KYC Pendiente</span>';
+        }
+        
+        if(idxKYCLink > -1 && rawData[idxKYCLink]) {
+            let link = rawData[idxKYCLink];
+            if(link.startsWith('http')) {
+                kycLinkBtn = `<a href="${link}" target="_blank" class="ml-3 text-xs bg-blue-600 text-white px-3 py-1 rounded shadow hover:bg-blue-700"><i class="fa-solid fa-folder-open mr-1"></i> Abrir Carpeta/Documento KYC</a>`;
+            }
+        }
+
+        let container = document.getElementById('investorProfileContent');
+        container.innerHTML = `
+            <div class="flex justify-between items-start mb-8 pb-4 border-b border-gray-100">
+                <div>
+                    <h2 class="text-2xl font-bold text-gray-800">${window.limpiarTextoID(m.name)} <span class="text-sm font-normal text-gray-400 ml-2">(${m.id})</span></h2>
+                    <div class="mt-2 flex items-center">${kycBadge} ${kycLinkBtn}</div>
+                </div>
+                <div class="text-right">
+                    <p class="text-xs text-gray-500 uppercase font-bold">Última Actividad</p>
+                    <p class="text-lg font-bold text-blue-600">${m.ultAct.toISOString().split('T')[0]}</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+                <div class="bg-gray-50 p-4 rounded-xl border border-gray-200">
+                    <p class="text-xs text-gray-500 uppercase font-bold mb-1">AUM Total</p>
+                    <p class="text-xl font-black text-gray-800">${window.formatearMoneda(m.aum)}</p>
+                </div>
+                <div class="bg-gray-50 p-4 rounded-xl border border-gray-200">
+                    <p class="text-xs text-gray-500 uppercase font-bold mb-1">Inversiones Act/Cer</p>
+                    <p class="text-xl font-black text-gray-800">${m.invCount} <span class="text-sm text-gray-400 font-normal">ops</span></p>
+                </div>
+                <div class="bg-gray-50 p-4 rounded-xl border border-gray-200">
+                    <p class="text-xs text-gray-500 uppercase font-bold mb-1">Ticket Promedio</p>
+                    <p class="text-xl font-black text-gray-800">${window.formatearMoneda(m.ticketMedio)}</p>
+                </div>
+                <div class="bg-gray-50 p-4 rounded-xl border border-gray-200">
+                    <p class="text-xs text-gray-500 uppercase font-bold mb-1">Ticket Máximo</p>
+                    <p class="text-xl font-black text-purple-600">${window.formatearMoneda(m.maxT)}</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-4">
+                <div>
+                    <h3 class="font-bold text-gray-700 border-b pb-2 mb-4"><i class="fa-solid fa-chart-line text-green-500 mr-2"></i> Rentabilidad Generada</h3>
+                    <ul class="space-y-3">
+                        <li class="flex justify-between items-center"><span class="text-sm text-gray-600">Intereses Pagados/Cerrados:</span><span class="font-bold text-gray-800">${window.formatearMoneda(m.intCob)}</span></li>
+                        <li class="flex justify-between items-center"><span class="text-sm text-gray-600">Intereses Proyectados (Activos):</span><span class="font-bold text-gray-800">${window.formatearMoneda(m.intDev)}</span></li>
+                        <li class="flex justify-between items-center bg-green-50 p-2 rounded"><span class="text-sm text-green-700 font-bold">Ganancia Total Ponderada:</span><span class="font-black text-green-700">${m.gananciaPct.toFixed(2)}%</span></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="font-bold text-gray-700 border-b pb-2 mb-4"><i class="fa-solid fa-user-shield text-blue-500 mr-2"></i> Comportamiento Comercial</h3>
+                    <ul class="space-y-3">
+                        <li class="flex justify-between items-center"><span class="text-sm text-gray-600" title="Calculado en base a los spreads y retenciones de la boutique">Lifetime Value (LTV Real):</span><span class="font-bold text-purple-600">${window.formatearMoneda(m.ltv)}</span></li>
+                        <li class="flex justify-between items-center"><span class="text-sm text-gray-600">Horizonte Promedio (Ponderado):</span><span class="font-bold text-gray-800">${m.horizontePonderado.toFixed(0)} días</span></li>
+                        <li class="flex justify-between items-center"><span class="text-sm text-gray-600">Gestión Promedio (Llamadas):</span><span class="font-bold text-gray-800">${m.promedioRecontactos.toFixed(1)} por inv.</span></li>
+                        <li class="flex justify-between items-center ${m.cumplimientoPct < 100 ? 'bg-orange-50' : 'bg-blue-50'} p-2 rounded">
+                            <span class="text-sm font-bold ${m.cumplimientoPct < 100 ? 'text-orange-700' : 'text-blue-700'}">Scoring Cumplimiento (Hold):</span>
+                            <span class="font-black ${m.cumplimientoPct < 100 ? 'text-orange-700' : 'text-blue-700'}">${m.cumplimientoPct.toFixed(0)}%</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        `;
+        document.getElementById('investorProfileModal').classList.remove('hidden');
+    }
+
+    // ======================================================================
+    // 6. MÓDULO DE ALERTAS Y VENCIMIENTOS
+    // ======================================================================
+    window.renderAlertas = function(container) {
+      container.innerHTML = `
+        <div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden flex flex-col h-full">
+          <div class="flex flex-wrap items-center px-6 pt-4 border-b border-gray-200 gap-8 bg-gray-50">
+            <button onclick="window.cambiarAlertaTab('activos')" class="pb-3 px-2 ${alertaSubTab==='activos' ? 'alerta-tab-active' : 'alerta-tab-inactive'} transition-colors"><i class="fa-solid fa-clock mr-2"></i>Próximos a Vencer</button>
+            <button onclick="window.cambiarAlertaTab('recontactados')" class="pb-3 px-2 ${alertaSubTab==='recontactados' ? 'alerta-tab-active' : 'alerta-tab-inactive'} transition-colors"><i class="fa-solid fa-headset mr-2"></i>En Gestión / Recontactados</button>
+            <button onclick="window.cambiarAlertaTab('retirados')" class="pb-3 px-2 ${alertaSubTab==='retirados' ? 'alerta-tab-active' : 'alerta-tab-inactive'} transition-colors"><i class="fa-solid fa-right-from-bracket mr-2"></i>Finalizados / Retirados</button>
+            <button onclick="window.cambiarAlertaTab('config')" class="pb-3 px-2 ml-auto ${alertaSubTab==='config' ? 'alerta-tab-active' : 'alerta-tab-inactive'} transition-colors text-sm"><i class="fa-solid fa-gear mr-2"></i>Fases</button>
+          </div>
+          <div id="alertasContent" class="flex-1 overflow-auto bg-white relative"></div>
+        </div>
+      `;
+      window.cambiarAlertaTab(alertaSubTab);
+    }
+
+    window.cambiarAlertaTab = function(tabName) {
+      try {
+          alertaSubTab = tabName;
+          
+          const buttons = document.getElementById('contentArea').querySelectorAll('.border-b button');
+          buttons.forEach(btn => {
+              if(btn.getAttribute('onclick') && btn.getAttribute('onclick').includes(`'${tabName}'`)) btn.className = `pb-3 px-2 alerta-tab-active transition-colors ${btn.getAttribute('onclick').includes('config') ? 'ml-auto text-sm' : ''}`;
+              else btn.className = `pb-3 px-2 alerta-tab-inactive transition-colors ${btn.getAttribute('onclick').includes('config') ? 'ml-auto text-sm' : ''}`;
+          });
+          
+          const container = document.getElementById('alertasContent');
+          const sheet = appData.sheets['Commitments'];
+          if(!sheet) return container.innerHTML = `<div class="p-8 text-center text-gray-500 flex flex-col items-center"><i class="fa-solid fa-database text-4xl mb-3 text-gray-300"></i><p>No hay datos de Commitments (Inversiones).</p></div>`;
+          
+          const idxEstado = sheet.headers.indexOf('Estado Alerta');
+          const idxVenc = window.getColIdx('Commitments', 'com_vencimiento', 'vencimiento');
+          const idxInversor = window.getColIdx('Commitments', 'com_inversor', 'inversor');
+          const idxMonto = window.getColIdx('Commitments', 'com_monto', 'monto');
+          const idxRecontactoDate = sheet.headers.indexOf('Último Recontacto');
+          const idxRecontactoNum = sheet.headers.indexOf('Veces Recontactado');
+          const cIdxEstado = window.getColIdx('Commitments', 'com_estado', 'estado');
+          
+          let rowsWithMeta = sheet.rows.map((r, originalIndex) => {
+              let diffDays = 9999;
+              let isExpired = false;
+              if(idxVenc > -1 && r[idxVenc]) {
+                  let fVenc = new Date(r[idxVenc]);
+                  if(!isNaN(fVenc)) {
+                      fVenc.setHours(0,0,0,0);
+                      let currentDate = new Date();
+                      currentDate.setHours(0,0,0,0);
+                      diffDays = Math.ceil((fVenc - currentDate) / (1000 * 60 * 60 * 24));
+                      if(currentDate >= fVenc) isExpired = true;
+                  }
+              }
+              
+              let diffDaysRecontacto = 0;
+              if(idxRecontactoDate > -1 && r[idxRecontactoDate]) {
+                  let fRec = new Date(r[idxRecontactoDate]);
+                  if(!isNaN(fRec)) {
+                      fRec.setHours(0,0,0,0);
+                      let currentDate = new Date();
+                      currentDate.setHours(0,0,0,0);
+                      diffDaysRecontacto = Math.ceil((currentDate - fRec) / (1000 * 60 * 60 * 24));
+                  }
+              }
+              
+              let estAlerta = (r[idxEstado]||'').toString();
+              let estGeneral = cIdxEstado > -1 ? (r[cIdxEstado]||'').toString() : 'activo';
+              let isClosed = window.isRecordClosed(estGeneral) || window.isRecordClosed(estAlerta);
+
+              return { row: r, originalIndex, diffDays, diffDaysRecontacto, isExpired, isClosed };
+          });
+
+          let html = '';
+          if(tabName === 'activos') {
+            rowsWithMeta.sort((a, b) => a.diffDays - b.diffDays);
+            let filtered = rowsWithMeta.filter(m => !m.isClosed && m.row[idxEstado] !== 'Recontactado');
+            
+            html = `
+              <table class="w-full text-left text-sm">
+                <thead class="bg-slate-100 text-slate-700 font-bold sticky top-0 shadow-sm z-10">
+                  <tr><th class="px-6 py-4">Inversor</th><th class="px-6 py-4">Monto</th><th class="px-6 py-4">Vencimiento</th><th class="px-6 py-4">Fase</th><th class="px-6 py-4 text-center">Acción</th></tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100">
+                  ${filtered.length === 0 ? '<tr><td colspan="5" class="p-8 text-center text-gray-500">No hay inversiones activas.</td></tr>' : ''}
+                  ${filtered.map(m => {
+                      let fase = window.obtenerFaseActivos(m.diffDays);
+                      let badge = `<span style="background-color:${fase.color}; color:${fase.textColor}" class="px-3 py-1 rounded-full text-xs font-bold shadow-sm">${fase.name} ${m.diffDays !== 9999 ? `(${m.diffDays} días)` : '(Sin Fecha)'}</span>`;
+                      let vText = m.diffDays !== 9999 ? m.row[idxVenc] : '-';
+                      // USAMOS m.row[0] COMO IDENTIFICADOR SEGURO
+                      return `
+                        <tr class="hover:bg-slate-50 transition-colors">
+                          <td class="px-6 py-4 font-semibold text-gray-800">${window.limpiarTextoID(m.row[idxInversor])}</td>
+                          <td class="px-6 py-4 font-mono">${window.formatearMoneda(m.row[idxMonto])}</td>
+                          <td class="px-6 py-4 font-medium" style="color:${fase.textColor}">${vText}</td>
+                          <td class="px-6 py-4">${badge}</td>
+                          <td class="px-6 py-4 text-center">
+                            <button onclick="window.accionAlerta('recontactar', '${m.row[0]}')" class="bg-blue-100 text-blue-700 hover:bg-blue-200 px-3 py-1.5 rounded-lg font-bold text-xs transition-colors shadow-sm mr-2"><i class="fa-solid fa-phone mr-1"></i> Recontactar</button>
+                            <button onclick="window.accionAlerta('retirar', '${m.row[0]}')" class="bg-red-100 text-red-700 hover:bg-red-200 px-3 py-1.5 rounded-lg font-bold text-xs transition-colors shadow-sm"><i class="fa-solid fa-right-from-bracket mr-1"></i> Retirar</button>
+                          </td>
+                        </tr>`;
+                  }).join('')}
+                </tbody>
+              </table>`;
+          } 
+          else if(tabName === 'recontactados') {
+            let filtered = rowsWithMeta.filter(m => !m.isClosed && m.row[idxEstado] === 'Recontactado');
+            
+            filtered.sort((a, b) => {
+                if (a.isExpired && !b.isExpired) return -1;
+                if (!a.isExpired && b.isExpired) return 1;
+                if (b.diffDaysRecontacto !== a.diffDaysRecontacto) return b.diffDaysRecontacto - a.diffDaysRecontacto;
+                return a.diffDays - b.diffDays;
+            });
+            
+            html = `
+              <table class="w-full text-left text-sm">
+                <thead class="bg-slate-100 text-slate-700 font-bold sticky top-0 shadow-sm z-10">
+                  <tr><th class="px-6 py-4">Inversor / Vencimiento</th><th class="px-6 py-4">Últ. Recontacto</th><th class="px-6 py-4 text-center">Fase / Gestión</th><th class="px-6 py-4 text-center">Decisión / Cierre</th></tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100">
+                  ${filtered.length === 0 ? '<tr><td colspan="4" class="p-8 text-center text-gray-500">Nadie en gestión.</td></tr>' : ''}
+                  ${filtered.map(m => {
+                      let faseRec = window.obtenerFaseRecontacto(m.diffDaysRecontacto);
+                      let badge = `<span style="background-color:${faseRec.color}; color:${faseRec.textColor}" class="px-3 py-1 rounded-full text-xs font-bold shadow-sm">${faseRec.name}</span>`;
+                      let isVencidoClass = m.isExpired ? 'bg-red-50 border-l-4 border-red-500' : 'hover:bg-slate-50';
+                      let warningIcon = m.isExpired ? `<i class="fa-solid fa-triangle-exclamation text-red-500 ml-2" title="¡Inversión Vencida!"></i>` : '';
+                      let vText = m.diffDays !== 9999 ? m.row[idxVenc] : '-';
+
+                      return `
+                        <tr class="${isVencidoClass} transition-colors">
+                          <td class="px-6 py-4 font-semibold text-gray-800">
+                            ${window.limpiarTextoID(m.row[idxInversor])} ${warningIcon}<br>
+                            <span class="text-xs ${m.isExpired?'text-red-500 font-bold':'text-gray-400 font-normal'}">Vencimiento: ${vText}</span>
+                          </td>
+                          <td class="px-6 py-4 text-gray-600">
+                            ${m.row[idxRecontactoDate] || '-'}<br>
+                            <span class="text-xs text-gray-400 font-bold">${m.diffDaysRecontacto} días inactivo</span>
+                          </td>
+                          <td class="px-6 py-4 text-center">
+                            ${badge}<br>
+                            <div class="mt-2">
+                                <span class="bg-gray-200 text-gray-800 font-bold px-2 py-1 rounded-full text-xs">${m.row[idxRecontactoNum] || 0} veces</span>
+                                <button onclick="window.accionAlerta('sumar_recontacto', '${m.row[0]}')" class="ml-2 text-blue-500 hover:text-blue-700 text-xs" title="Sumar recontacto hoy"><i class="fa-solid fa-plus-circle"></i></button>
+                            </div>
+                          </td>
+                          <td class="px-6 py-4 text-center space-x-2 flex justify-center items-center">
+                            <button onclick="window.accionAlerta('reinvertir', '${m.row[0]}')" class="bg-green-100 text-green-700 hover:bg-green-200 px-3 py-1.5 rounded-lg font-bold text-xs transition-colors shadow-sm"><i class="fa-solid fa-rotate mr-1"></i> Reinvertir</button>
+                            <button onclick="window.accionAlerta('retirar', '${m.row[0]}')" class="bg-red-100 text-red-700 hover:bg-red-200 px-3 py-1.5 rounded-lg font-bold text-xs transition-colors shadow-sm"><i class="fa-solid fa-money-bill-transfer mr-1"></i> Retirar</button>
+                          </td>
+                        </tr>`;
+                  }).join('')}
+                </tbody>
+              </table>`;
+          }
+          else if(tabName === 'retirados') {
+            let filtered = rowsWithMeta.filter(m => m.isClosed);
+            html = `
+              <table class="w-full text-left text-sm">
+                <thead class="bg-slate-100 text-slate-700 font-bold sticky top-0 shadow-sm z-10">
+                  <tr><th class="px-6 py-4">Inversor</th><th class="px-6 py-4">Monto Original</th><th class="px-6 py-4">Estado Final</th></tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100">
+                  ${filtered.length === 0 ? '<tr><td colspan="3" class="p-8 text-center text-gray-500">No hay retiros registrados.</td></tr>' : ''}
+                  ${filtered.map(m => {
+                      return `
+                        <tr class="hover:bg-slate-50 transition-colors opacity-70">
+                          <td class="px-6 py-4 font-semibold text-gray-800 strike">${window.limpiarTextoID(m.row[idxInversor])}</td>
+                          <td class="px-6 py-4 font-mono">${window.formatearMoneda(m.row[idxMonto])}</td>
+                          <td class="px-6 py-4"><span class="bg-gray-200 text-gray-600 px-3 py-1 rounded-full text-xs font-bold">Cerrado / Retirado</span></td>
+                        </tr>`;
+                  }).join('')}
+                </tbody>
+              </table>`;
+          }
+          else if (tabName === 'config') {
+             // Lógica de Configuración intacta
+             // ...
+          }
+          
+          if(tabName !== 'config') container.innerHTML = html;
+      } catch (e) {
+          console.error("Error en Alertas:", e);
+          Swal.fire('Error al cargar alertas', e.message, 'error');
+      }
+    }
+
+    // ACCIÓN ALERTA ACTUALIZADA (Busca por ID)
+    window.accionAlerta = function(tipo, recordId) {
+      const sheet = appData.sheets['Commitments'];
+      const row = sheet.rows.find(r => r[0] === recordId);
+      if(!row) return;
+
+      const idxEstado = sheet.headers.indexOf('Estado Alerta');
+      const idxRecontactoDate = sheet.headers.indexOf('Último Recontacto');
+      const idxRecontactoNum = sheet.headers.indexOf('Veces Recontactado');
+      const idxInversor = window.getColIdx('Commitments', 'com_inversor', 'inversor');
+      const idxOportunidad = window.getColIdx('Commitments', 'com_ronda', 'ronda');
+      const idxMonto = window.getColIdx('Commitments', 'com_monto', 'monto');
+      const cIdxEstado = window.getColIdx('Commitments', 'com_estado', 'estado');
+      const cIdxCirculo = window.getColIdx('Commitments', 'com_circulo', 'círculo');
+      
+      const cIdxTasa = sheet.headers.findIndex(h => h.toLowerCase().includes('tasa apli') || h.toLowerCase().includes('tna'));
+      const cIdxSpread = sheet.headers.findIndex(h => h.toLowerCase().includes('spread apli'));
+
+      let hoy = new Date().toISOString().split('T')[0];
+
+      if (tipo === 'recontactar') {
+          row[idxEstado] = 'Recontactado'; row[idxRecontactoDate] = hoy; row[idxRecontactoNum] = '1';
+          window.guardarSilencioso('Commitments', row, recordId, 'Enviado a Gestión de Recontacto');
+      } 
+      else if (tipo === 'sumar_recontacto') {
+          let num = parseInt(row[idxRecontactoNum]) || 0;
+          row[idxRecontactoNum] = (num + 1).toString(); row[idxRecontactoDate] = hoy;
+          window.guardarSilencioso('Commitments', row, recordId, 'Seguimiento registrado');
+      }
+      else if (tipo === 'reinvertir' || tipo === 'retirar') {
+          let originalMonto = parseFloat(row[idxMonto]) || 0;
+          let tasaDecimal = 0; let spreadDecimal = 0;
+          
+          let circuloStr = cIdxCirculo > -1 ? (row[cIdxCirculo]||'').toString().toLowerCase() : '';
+
+          if(cIdxTasa > -1 && row[cIdxTasa]) tasaDecimal = window.parseTasa(row[cIdxTasa]);
+          if(cIdxSpread > -1 && row[cIdxSpread]) spreadDecimal = window.parseTasa(row[cIdxSpread]);
+          
+          if(tasaDecimal === 0 && spreadDecimal === 0) {
+              let oppSheetName = appData.sheets['Oportunidades'] ? 'Oportunidades' : 'Rondas';
+              let oppSheet = appData.sheets[oppSheetName];
+              let rondaStr = row[idxOportunidad] || '';
+              let rondaId = rondaStr.toString().split(' - ')[0];
+              
+              if(oppSheet) {
+                  let oRow = oppSheet.rows.find(or => or[0] === rondaId);
+                  if(oRow) {
+                      let hOpp = oppSheet.headers;
+                      
+                      let oIdxTasaCirculo = hOpp.findIndex(h => h.toLowerCase().includes('tasa') && h.toLowerCase().includes(circuloStr));
+                      let oIdxTasaGral = hOpp.findIndex(h => h.toLowerCase().includes('tasa') && !h.toLowerCase().includes('oro') && !h.toLowerCase().includes('plata') && !h.toLowerCase().includes('bronce'));
+                      if(oIdxTasaCirculo > -1) tasaDecimal = window.parseTasa(oRow[oIdxTasaCirculo]);
+                      else if(oIdxTasaGral > -1) tasaDecimal = window.parseTasa(oRow[oIdxTasaGral]);
+
+                      let oIdxSpreadCirculo = hOpp.findIndex(h => h.toLowerCase().includes('spread') && h.toLowerCase().includes(circuloStr));
+                      let oIdxSpreadGral = hOpp.findIndex(h => h.toLowerCase().includes('spread') && !h.toLowerCase().includes('oro') && !h.toLowerCase().includes('plata') && !h.toLowerCase().includes('bronce'));
+                      if(oIdxSpreadCirculo > -1) spreadDecimal = window.parseTasa(oRow[oIdxSpreadCirculo]);
+                      else if(oIdxSpreadGral > -1) spreadDecimal = window.parseTasa(oRow[oIdxSpreadGral]);
+                  }
+              }
+          }
+
+          let interesPactado = originalMonto * tasaDecimal;
+          let spreadPactado = originalMonto * spreadDecimal;
+
+          if (tipo === 'reinvertir') {
+              Swal.fire({
+                title: 'Procesar Reinversión (Rollover)',
+                html: `
+                  <div class="space-y-4 text-left">
+                    <div class="bg-blue-50 p-3 rounded text-sm text-blue-800">
+                        Para mantener la contabilidad perfecta, primero cerraremos la inversión actual y luego se abrirá el formulario para que cargues la nueva inversión (Aporte).
+                    </div>
+                    <div class="flex gap-4">
+                        <div class="w-1/2">
+                          <label class="font-bold text-sm text-gray-700">Capital Anterior ($)</label>
+                          <input id="swalCapReinv" type="number" class="w-full border p-2 rounded mt-1 bg-gray-100" value="${originalMonto}" readonly>
+                        </div>
+                        <div class="w-1/2">
+                          <label class="font-bold text-sm text-gray-700">Interés a Reconocer ($)</label>
+                          <input id="swalIntReinv" type="number" step="any" class="w-full border p-2 rounded mt-1" value="${interesPactado.toFixed(2)}">
+                        </div>
+                    </div>
+                  </div>
+                `,
+                showCancelButton: true, confirmButtonText: 'Cerrar y Reinvertir', confirmButtonColor: '#10b981', cancelButtonText: 'Cancelar',
+                preConfirm: () => {
+                  const cap = parseFloat(document.getElementById('swalCapReinv').value) || 0;
+                  const int = parseFloat(document.getElementById('swalIntReinv').value) || 0;
+                  return { montoTotalAnterior: cap + int }
+                }
+              }).then((result) => {
+                 if(result.isConfirmed) {
+                     let m = result.value;
+                     row[idxEstado] = 'Renovado';
+                     if(cIdxEstado > -1) row[cIdxEstado] = 'Renovado';
+                     
+                     let flujosSheet = appData.sheets['Flujos'];
+                     if(flujosSheet) {
+                        let newFlujo = Array(flujosSheet.headers.length).fill('');
+                        let fIdxInv = window.getColIdx('Flujos', 'flu_inversor', 'inversor');
+                        let fIdxOp = window.getColIdx('Flujos', 'flu_ronda', 'ronda');
+                        let fIdxFecha = window.getColIdx('Flujos', 'flu_fecha', 'fecha');
+                        let fIdxTipo = window.getColIdx('Flujos', 'flu_tipo', 'tipo');
+                        let fIdxMonto = window.getColIdx('Flujos', 'flu_monto', 'monto');
+                        let fIdxComentario = window.getColIdx('Flujos', 'flu_comentario', 'comentario');
+                        
+                        if(fIdxInv>-1) newFlujo[fIdxInv] = row[idxInversor];
+                        if(fIdxOp>-1) newFlujo[fIdxOp] = row[idxOportunidad];
+                        if(fIdxFecha>-1) newFlujo[fIdxFecha] = hoy;
+                        if(fIdxTipo>-1) newFlujo[fIdxTipo] = 'Amortización (Renovación)';
+                        if(fIdxMonto>-1) newFlujo[fIdxMonto] = `-${m.montoTotalAnterior}`; 
+                        if(fIdxComentario>-1) newFlujo[fIdxComentario] = 'Cierre de ciclo por reinversión';
+                        
+                        window.showLoader('Preparando reinversión...');
+                        google.script.run
+                          .withSuccessHandler(d => {
+                            google.script.run
+                              .withSuccessHandler(d2 => {
+                               appData = d2; window.normalizePhases(); Swal.close();
+                               
+                               let defaultValues = {};
+                               defaultValues[idxInversor] = row[idxInversor];
+                               window.openModal('Commitments', null, defaultValues);
+                            }).saveRecord('Flujos', newFlujo, null);
+                        }).saveRecord('Commitments', row, recordId);
+                    }
+                 }
+              });
+          }
+          else if (tipo === 'retirar') {
+              Swal.fire({
+                title: 'Procesar Retiro de Capital',
+                html: `
+                  <div class="space-y-4 text-left">
+                    <div>
+                      <label class="font-bold text-sm">Tipo de Retiro</label>
+                      <select id="swalTipoRetiro" class="w-full border p-2 rounded mt-1 outline-none focus:ring-2 focus:ring-orange-500" onchange="window.updateRetiroUI()">
+                        <option value="total">Retiro Total (Al Vencimiento)</option>
+                        <option value="anticipado">Retiro Anticipado (Ajustar Interés)</option>
+                        <option value="parcial">Retiro Parcial (Reinversión del resto)</option>
+                      </select>
+                    </div>
+                    <div class="flex gap-4">
+                        <div class="w-1/2">
+                          <label class="font-bold text-sm text-gray-700">Capital a Retirar ($)</label>
+                          <input id="swalCap" type="number" step="any" class="w-full border p-2 rounded mt-1 bg-gray-100" value="${originalMonto}" data-original="${originalMonto}" readonly oninput="window.calcTotalRetiro()">
+                        </div>
+                        <div class="w-1/2">
+                          <label class="font-bold text-sm text-gray-700">Interés Inversor ($)</label>
+                          <input id="swalInt" type="number" step="any" class="w-full border p-2 rounded mt-1 bg-gray-100" value="${interesPactado.toFixed(2)}" data-original="${interesPactado}" readonly oninput="window.calcTotalRetiro()">
+                        </div>
+                    </div>
+                    <div>
+                      <label class="font-bold text-sm text-green-700">Total a Transferir al Inversor ($)</label>
+                      <input id="swalTotal" type="number" class="w-full border p-2 rounded mt-1 bg-green-50 font-bold text-green-800 text-lg" value="${(originalMonto + interesPactado).toFixed(2)}" readonly>
+                    </div>
+                    <div class="border-t pt-3 mt-3">
+                      <label class="font-bold text-sm text-blue-700" title="Ganancia que retiene la Boutique. Al guardar, se generará un Ingreso Interno a tu favor.">Spread a favor Empresa ($)</label>
+                      <input id="swalSpread" type="number" step="any" class="w-full border p-2 rounded mt-1 bg-blue-50 text-blue-800 font-bold" value="${spreadPactado.toFixed(2)}" data-original="${spreadPactado}">
+                    </div>
+                    <div>
+                      <label class="font-bold text-sm mt-2 block">Comentarios / Motivo</label>
+                      <input id="swalMotivo" type="text" class="w-full border p-2 rounded mt-1 outline-none focus:ring-2 focus:ring-orange-500" placeholder="Ej: Pago realizado via banco">
+                    </div>
+                  </div>
+                `,
+                showCancelButton: true, confirmButtonText: 'Registrar', confirmButtonColor: '#ef4444', cancelButtonText: 'Cancelar',
+                preConfirm: () => {
+                  const tipoRetiro = document.getElementById('swalTipoRetiro').value;
+                  const cap = parseFloat(document.getElementById('swalCap').value) || 0;
+                  const int = parseFloat(document.getElementById('swalInt').value) || 0;
+                  const total = parseFloat(document.getElementById('swalTotal').value) || 0;
+                  const spr = parseFloat(document.getElementById('swalSpread').value) || 0;
+                  
+                  if (cap <= 0 || cap > originalMonto) { Swal.showValidationMessage('El capital a retirar es inválido o supera el original'); }
+                  return { tipo: tipoRetiro, montoCap: cap, montoInt: int, montoTotal: total, spread: spr, motivo: document.getElementById('swalMotivo').value }
+                }
+              }).then((result) => {
+                if (result.isConfirmed) {
+                    let m = result.value;
+                    row[idxEstado] = (m.tipo === 'total' || m.tipo === 'anticipado') ? 'Retirado' : 'Renovado'; 
+                    if(cIdxEstado > -1) row[cIdxEstado] = row[idxEstado];
+
+                    let flujosSheet = appData.sheets['Flujos'];
+                    if(flujosSheet) {
+                        let newFlujo = Array(flujosSheet.headers.length).fill('');
+                        let fIdxInv = window.getColIdx('Flujos', 'flu_inversor', 'inversor');
+                        let fIdxOp = window.getColIdx('Flujos', 'flu_ronda', 'ronda');
+                        let fIdxFecha = window.getColIdx('Flujos', 'flu_fecha', 'fecha');
+                        let fIdxTipo = window.getColIdx('Flujos', 'flu_tipo', 'tipo');
+                        let fIdxMonto = window.getColIdx('Flujos', 'flu_monto', 'monto');
+                        let fIdxComentario = window.getColIdx('Flujos', 'flu_comentario', 'comentario');
+                        
+                        if(fIdxInv>-1) newFlujo[fIdxInv] = row[idxInversor];
+                        if(fIdxOp>-1) newFlujo[fIdxOp] = row[idxOportunidad];
+                        if(fIdxFecha>-1) newFlujo[fIdxFecha] = hoy;
+                        
+                        let tipoFlujoFinal = m.tipo === 'anticipado' ? 'Retiro Anticipado' : 'Amortización + Interés';
+                        if(fIdxTipo>-1) newFlujo[fIdxTipo] = tipoFlujoFinal;
+                        
+                        if(fIdxMonto>-1) newFlujo[fIdxMonto] = `-${m.montoTotal}`; 
+                        if(fIdxComentario>-1) newFlujo[fIdxComentario] = m.motivo || 'Retiro ' + m.tipo;
+                        
+                        window.showLoader('Registrando flujos y spreads en la nube...');
+                        
+                        google.script.run.withFailureHandler(err => Swal.fire('Error', err.message, 'error')).withSuccessHandler(d => {
+                            google.script.run.withFailureHandler(err => Swal.fire('Error', err.message, 'error')).withSuccessHandler(d2 => {
+                               if(m.spread > 0) {
+                                   let spreadFlujo = [...newFlujo];
+                                   let rondaId = row[idxOportunidad] ? row[idxOportunidad].toString().split(' - ')[0] : '';
+                                   if(fIdxTipo>-1) spreadFlujo[fIdxTipo] = 'Ingreso Interno (Spread)';
+                                   if(fIdxMonto>-1) spreadFlujo[fIdxMonto] = m.spread; 
+                                   if(fIdxComentario>-1) spreadFlujo[fIdxComentario] = 'Spread retenido de Ronda ' + (rondaId||'');
+                                   
+                                   google.script.run.withSuccessHandler(d3 => {
+                                       appData = d3; window.normalizePhases(); Swal.close(); window.actualizarBadgeAlertas(); window.cambiarAlertaTab(alertaSubTab);
+                                       if(m.tipo === 'parcial' && m.montoCap < originalMonto) {
+                                           Swal.fire({title:'¡Retiros y Spreads registrados!', text:'Ahora registraremos el capital restante como nueva inversión.', icon:'success', timer:2000, showConfirmButton:false});
+                                           setTimeout(() => { let defaultValues = {}; defaultValues[idxInversor] = row[idxInversor]; defaultValues[idxMonto] = (originalMonto - m.montoCap).toString(); window.openModal('Commitments', null, defaultValues); }, 2000);
+                                       } else {
+                                           Swal.fire({toast:true, position:'top-end', icon:'success', title:'Operación cerrada con éxito', showConfirmButton:false, timer:2000});
+                                       }
+                                   }).saveRecord('Flujos', spreadFlujo, null);
+                               } else {
+                                   appData = d2; window.normalizePhases(); Swal.close(); window.actualizarBadgeAlertas(); window.cambiarAlertaTab(alertaSubTab);
+                                   if(m.tipo === 'parcial' && m.montoCap < originalMonto) {
+                                       Swal.fire({title:'¡Retiro registrado!', text:'Ahora registraremos el capital restante como nueva inversión.', icon:'success', timer:2000, showConfirmButton:false});
+                                       setTimeout(() => { let defaultValues = {}; defaultValues[idxInversor] = row[idxInversor]; defaultValues[idxMonto] = (originalMonto - m.montoCap).toString(); window.openModal('Commitments', null, defaultValues); }, 2000);
+                                   } else {
+                                       Swal.fire({toast:true, position:'top-end', icon:'success', title:'Retiro exitoso', showConfirmButton:false, timer:2000});
+                                   }
+                               }
+                            }).saveRecord('Flujos', newFlujo, null);
+                        }).saveRecord('Commitments', row, recordId); // Guardar por ID
+                    }
+                }
+              });
+          }
+      }
+    }
+    window.updateRetiroUI = function() {
+        let tipo = document.getElementById('swalTipoRetiro').value;
+        let cap = document.getElementById('swalCap');
+        let int = document.getElementById('swalInt');
+        let spread = document.getElementById('swalSpread');
+        let originalMonto = parseFloat(cap.getAttribute('data-original')) || 0;
+        let originalInteres = parseFloat(int.getAttribute('data-original')) || 0;
+        let originalSpread = parseFloat(spread.getAttribute('data-original')) || 0;
+        
+        if(tipo === 'total') {
+            cap.readOnly = true; cap.value = originalMonto; cap.classList.add('bg-gray-100');
+            int.readOnly = true; int.value = originalInteres.toFixed(2); int.classList.add('bg-gray-100');
+            spread.readOnly = false; spread.value = originalSpread.toFixed(2);
+        } else if(tipo === 'anticipado') {
+            cap.readOnly = true; cap.value = originalMonto; cap.classList.add('bg-gray-100');
+            int.readOnly = false; int.classList.remove('bg-gray-100');
+            spread.readOnly = false; spread.value = originalSpread.toFixed(2);
+        } else if(tipo === 'parcial') {
+            cap.readOnly = false; cap.classList.remove('bg-gray-100');
+            int.readOnly = false; int.classList.remove('bg-gray-100');
+            spread.readOnly = false; spread.value = originalSpread.toFixed(2);
+        }
+        window.calcTotalRetiro();
+    };
+
+    window.calcTotalRetiro = function() {
+        let c = parseFloat(document.getElementById('swalCap').value) || 0;
+        let i = parseFloat(document.getElementById('swalInt').value) || 0;
+        document.getElementById('swalTotal').value = (c + i).toFixed(2);
+    };
+
+    window.accionAlerta = function(tipo, rowIndex) {
+      const sheet = appData.sheets['Commitments'];
+      const row = sheet.rows[rowIndex];
+      
+      const idxEstado = sheet.headers.indexOf('Estado Alerta');
+      const idxRecontactoDate = sheet.headers.indexOf('Último Recontacto');
+      const idxRecontactoNum = sheet.headers.indexOf('Veces Recontactado');
+      const idxInversor = window.getColIdx('Commitments', 'com_inversor', 'inversor');
+      const idxOportunidad = window.getColIdx('Commitments', 'com_ronda', 'ronda');
+      const idxMonto = window.getColIdx('Commitments', 'com_monto', 'monto');
+      const cIdxEstado = window.getColIdx('Commitments', 'com_estado', 'estado');
+      const cIdxTasa = sheet.headers.findIndex(h => h.toLowerCase().includes('tasa apli'));
+      const cIdxSpread = sheet.headers.findIndex(h => h.toLowerCase().includes('spread apli'));
+
+      let hoy = new Date().toISOString().split('T')[0];
+
+      if (tipo === 'recontactar') {
+          row[idxEstado] = 'Recontactado'; row[idxRecontactoDate] = hoy; row[idxRecontactoNum] = '1';
+          window.guardarSilencioso('Commitments', row, rowIndex, 'Enviado a Gestión de Recontacto');
+      } 
+      else if (tipo === 'sumar_recontacto') {
+          let num = parseInt(row[idxRecontactoNum]) || 0;
+          row[idxRecontactoNum] = (num + 1).toString(); row[idxRecontactoDate] = hoy;
+          window.guardarSilencioso('Commitments', row, rowIndex, 'Seguimiento registrado');
+      }
+      else if (tipo === 'reinvertir') {
+          let originalMonto = parseFloat(row[idxMonto]) || 0;
+          let tasaDecimal = 0;
+          
+          if(cIdxTasa > -1 && row[cIdxTasa]) {
+              tasaDecimal = window.parseTasa(row[cIdxTasa]);
+          } else {
+              let oppSheetName = appData.sheets['Oportunidades'] ? 'Oportunidades' : 'Rondas';
+              let oppSheet = appData.sheets[oppSheetName];
+              let oIdxTasa = window.getColIdx(oppSheetName, 'rnd_tasa', 'tasa');
+              let rondaStr = row[idxOportunidad] || '';
+              let rondaId = rondaStr.toString().split(' - ')[0];
+              if(oppSheet && oIdxTasa > -1) {
+                  let oRow = oppSheet.rows.find(or => or[0] === rondaId);
+                  if(oRow) tasaDecimal = window.parseTasa(oRow[oIdxTasa]);
+              }
+          }
+          
+          let interesPactado = originalMonto * tasaDecimal;
+
+          Swal.fire({
+            title: 'Procesar Reinversión (Rollover)',
+            html: `
+              <div class="space-y-4 text-left">
+                <div class="bg-blue-50 p-3 rounded text-sm text-blue-800">
+                    Para mantener la contabilidad perfecta, primero cerraremos la inversión actual y luego se abrirá el formulario para que cargues la nueva inversión (Aporte).
+                </div>
+                <div class="flex gap-4">
+                    <div class="w-1/2">
+                      <label class="font-bold text-sm text-gray-700">Capital Anterior ($)</label>
+                      <input id="swalCapReinv" type="number" class="w-full border p-2 rounded mt-1 bg-gray-100" value="${originalMonto}" readonly>
+                    </div>
+                    <div class="w-1/2">
+                      <label class="font-bold text-sm text-gray-700">Interés a Reconocer ($)</label>
+                      <input id="swalIntReinv" type="number" step="any" class="w-full border p-2 rounded mt-1" value="${interesPactado.toFixed(2)}">
+                    </div>
+                </div>
+              </div>
+            `,
+            showCancelButton: true, confirmButtonText: 'Cerrar y Reinvertir', confirmButtonColor: '#10b981', cancelButtonText: 'Cancelar',
+            preConfirm: () => {
+              const cap = parseFloat(document.getElementById('swalCapReinv').value) || 0;
+              const int = parseFloat(document.getElementById('swalIntReinv').value) || 0;
+              return { montoTotalAnterior: cap + int }
+            }
+          }).then((result) => {
+             if(result.isConfirmed) {
+                 let m = result.value;
+                 row[idxEstado] = 'Renovado';
+                 if(cIdxEstado > -1) row[cIdxEstado] = 'Renovado';
+                 
+                 let flujosSheet = appData.sheets['Flujos'];
+                 if(flujosSheet) {
+                    let newFlujo = Array(flujosSheet.headers.length).fill('');
+                    let fIdxInv = window.getColIdx('Flujos', 'flu_inversor', 'inversor');
+                    let fIdxOp = window.getColIdx('Flujos', 'flu_ronda', 'ronda');
+                    let fIdxFecha = window.getColIdx('Flujos', 'flu_fecha', 'fecha');
+                    let fIdxTipo = window.getColIdx('Flujos', 'flu_tipo', 'tipo');
+                    let fIdxMonto = window.getColIdx('Flujos', 'flu_monto', 'monto');
+                    let fIdxComentario = window.getColIdx('Flujos', 'flu_comentario', 'comentario');
+                    
+                    if(fIdxInv>-1) newFlujo[fIdxInv] = row[idxInversor];
+                    if(fIdxOp>-1) newFlujo[fIdxOp] = row[idxOportunidad];
+                    if(fIdxFecha>-1) newFlujo[fIdxFecha] = hoy;
+                    if(fIdxTipo>-1) newFlujo[fIdxTipo] = 'Amortización (Renovación)';
+                    if(fIdxMonto>-1) newFlujo[fIdxMonto] = `-${m.montoTotalAnterior}`; 
+                    if(fIdxComentario>-1) newFlujo[fIdxComentario] = 'Cierre de ciclo por reinversión';
+                    
+                    window.showLoader('Preparando reinversión...');
+                    google.script.run.withSuccessHandler(d => {
+                        google.script.run.withSuccessHandler(d2 => {
+                           appData = d2; window.normalizePhases(); Swal.close();
+                           let defaultValues = {};
+                           defaultValues[idxInversor] = row[idxInversor];
+                           window.openModal('Commitments', null, defaultValues);
+                        }).saveRecord('Flujos', newFlujo, null);
+                    }).saveRecord('Commitments', row, rowIndex);
+                }
+             }
+          });
+      }
+      else if (tipo === 'retirar') {
+          let originalMonto = parseFloat(row[idxMonto]) || 0;
+          let tasaDecimal = 0; let spreadDecimal = 0;
+          
+          if(cIdxTasa > -1 && row[cIdxTasa]) tasaDecimal = window.parseTasa(row[cIdxTasa]);
+          if(cIdxSpread > -1 && row[cIdxSpread]) spreadDecimal = window.parseTasa(row[cIdxSpread]);
+          
+          if(tasaDecimal === 0 && spreadDecimal === 0) {
+              let oppSheetName = appData.sheets['Oportunidades'] ? 'Oportunidades' : 'Rondas';
+              let oppSheet = appData.sheets[oppSheetName];
+              let oIdxTasa = window.getColIdx(oppSheetName, 'rnd_tasa', 'tasa');
+              let oIdxSpread = window.getColIdx(oppSheetName, 'rnd_spread', 'spread');
+              let rondaStr = row[idxOportunidad] || '';
+              let rondaId = rondaStr.toString().split(' - ')[0];
+              if(oppSheet) {
+                  let oRow = oppSheet.rows.find(or => or[0] === rondaId);
+                  if(oRow) {
+                      if(oIdxTasa > -1) tasaDecimal = window.parseTasa(oRow[oIdxTasa]);
+                      if(oIdxSpread > -1) spreadDecimal = window.parseTasa(oRow[oIdxSpread]);
+                  }
+              }
+          }
+
+          let interesPactado = originalMonto * tasaDecimal;
+          let spreadPactado = originalMonto * spreadDecimal;
+          
+          Swal.fire({
+            title: 'Procesar Retiro de Capital',
+            html: `
+              <div class="space-y-4 text-left">
+                <div>
+                  <label class="font-bold text-sm">Tipo de Retiro</label>
+                  <select id="swalTipoRetiro" class="w-full border p-2 rounded mt-1 outline-none focus:ring-2 focus:ring-orange-500" onchange="window.updateRetiroUI()">
+                    <option value="total">Retiro Total (Al Vencimiento)</option>
+                    <option value="anticipado">Retiro Anticipado (Ajustar Interés)</option>
+                    <option value="parcial">Retiro Parcial (Reinversión del resto)</option>
+                  </select>
+                </div>
+                <div class="flex gap-4">
+                    <div class="w-1/2">
+                      <label class="font-bold text-sm text-gray-700">Capital a Retirar ($)</label>
+                      <input id="swalCap" type="number" step="any" class="w-full border p-2 rounded mt-1 bg-gray-100" value="${originalMonto}" data-original="${originalMonto}" readonly oninput="window.calcTotalRetiro()">
+                    </div>
+                    <div class="w-1/2">
+                      <label class="font-bold text-sm text-gray-700">Interés Inversor ($)</label>
+                      <input id="swalInt" type="number" step="any" class="w-full border p-2 rounded mt-1 bg-gray-100" value="${interesPactado.toFixed(2)}" data-original="${interesPactado}" readonly oninput="window.calcTotalRetiro()">
+                    </div>
+                </div>
+                <div>
+                  <label class="font-bold text-sm text-green-700">Total a Transferir al Inversor ($)</label>
+                  <input id="swalTotal" type="number" class="w-full border p-2 rounded mt-1 bg-green-50 font-bold text-green-800 text-lg" value="${(originalMonto + interesPactado).toFixed(2)}" readonly>
+                </div>
+                <div class="border-t pt-3 mt-3">
+                  <label class="font-bold text-sm text-blue-700" title="Ganancia que retiene la Boutique. Al guardar, se generará un Ingreso Interno a tu favor.">Spread a favor Empresa ($)</label>
+                  <input id="swalSpread" type="number" step="any" class="w-full border p-2 rounded mt-1 bg-blue-50 text-blue-800 font-bold" value="${spreadPactado.toFixed(2)}" data-original="${spreadPactado}">
+                </div>
+                <div>
+                  <label class="font-bold text-sm mt-2 block">Comentarios / Motivo</label>
+                  <input id="swalMotivo" type="text" class="w-full border p-2 rounded mt-1 outline-none focus:ring-2 focus:ring-orange-500" placeholder="Ej: Pago realizado via banco">
+                </div>
+              </div>
+            `,
+            showCancelButton: true, confirmButtonText: 'Registrar', confirmButtonColor: '#ef4444', cancelButtonText: 'Cancelar',
+            preConfirm: () => {
+              const tipoRetiro = document.getElementById('swalTipoRetiro').value;
+              const cap = parseFloat(document.getElementById('swalCap').value) || 0;
+              const int = parseFloat(document.getElementById('swalInt').value) || 0;
+              const total = parseFloat(document.getElementById('swalTotal').value) || 0;
+              const spr = parseFloat(document.getElementById('swalSpread').value) || 0;
+              
+              if (cap <= 0 || cap > originalMonto) { Swal.showValidationMessage('El capital a retirar es inválido o supera el original'); }
+              return { tipo: tipoRetiro, montoCap: cap, montoInt: int, montoTotal: total, spread: spr, motivo: document.getElementById('swalMotivo').value }
+            }
+          }).then((result) => {
+            if (result.isConfirmed) {
+                let m = result.value;
+                row[idxEstado] = (m.tipo === 'total' || m.tipo === 'anticipado') ? 'Retirado' : 'Renovado'; 
+                if(cIdxEstado > -1) row[cIdxEstado] = row[idxEstado];
+
+                let flujosSheet = appData.sheets['Flujos'];
+                if(flujosSheet) {
+                    let newFlujo = Array(flujosSheet.headers.length).fill('');
+                    let fIdxInv = window.getColIdx('Flujos', 'flu_inversor', 'inversor');
+                    let fIdxOp = window.getColIdx('Flujos', 'flu_ronda', 'ronda');
+                    let fIdxFecha = window.getColIdx('Flujos', 'flu_fecha', 'fecha');
+                    let fIdxTipo = window.getColIdx('Flujos', 'flu_tipo', 'tipo');
+                    let fIdxMonto = window.getColIdx('Flujos', 'flu_monto', 'monto');
+                    let fIdxComentario = window.getColIdx('Flujos', 'flu_comentario', 'comentario');
+                    
+                    if(fIdxInv>-1) newFlujo[fIdxInv] = row[idxInversor];
+                    if(fIdxOp>-1) newFlujo[fIdxOp] = row[idxOportunidad];
+                    if(fIdxFecha>-1) newFlujo[fIdxFecha] = hoy;
+                    
+                    // Lógica corregida para registrar explícitamente el "Retiro Anticipado" en flujos
+                    let tipoFlujoFinal = m.tipo === 'anticipado' ? 'Retiro Anticipado' : 'Amortización + Interés';
+                    if(fIdxTipo>-1) newFlujo[fIdxTipo] = tipoFlujoFinal;
+                    
+                    if(fIdxMonto>-1) newFlujo[fIdxMonto] = `-${m.montoTotal}`; 
+                    if(fIdxComentario>-1) newFlujo[fIdxComentario] = m.motivo || 'Retiro ' + m.tipo;
+                    
+                    window.showLoader('Registrando flujos y spreads en la nube...');
+                    
+                    google.script.run.withFailureHandler(err => Swal.fire('Error', err.message, 'error')).withSuccessHandler(d => {
+                        google.script.run.withFailureHandler(err => Swal.fire('Error', err.message, 'error')).withSuccessHandler(d2 => {
+                           if(m.spread > 0) {
+                               let spreadFlujo = [...newFlujo];
+                               let rondaId = row[idxOportunidad] ? row[idxOportunidad].toString().split(' - ')[0] : '';
+                               if(fIdxTipo>-1) spreadFlujo[fIdxTipo] = 'Ingreso Interno (Spread)';
+                               if(fIdxMonto>-1) spreadFlujo[fIdxMonto] = m.spread; 
+                               if(fIdxComentario>-1) spreadFlujo[fIdxComentario] = 'Spread retenido de Ronda ' + (rondaId||'');
+                               
+                               google.script.run.withSuccessHandler(d3 => {
+                                   appData = d3; window.normalizePhases(); Swal.close(); window.actualizarBadgeAlertas(); window.cambiarAlertaTab(alertaSubTab);
+                                   if(m.tipo === 'parcial' && m.montoCap < originalMonto) {
+                                       Swal.fire({title:'¡Retiros y Spreads registrados!', text:'Ahora registraremos el capital restante como nueva inversión.', icon:'success', timer:2000, showConfirmButton:false});
+                                       setTimeout(() => { let defaultValues = {}; defaultValues[idxInversor] = row[idxInversor]; defaultValues[idxMonto] = (originalMonto - m.montoCap).toString(); window.openModal('Commitments', null, defaultValues); }, 2000);
+                                   } else {
+                                       Swal.fire({toast:true, position:'top-end', icon:'success', title:'Operación cerrada con éxito', showConfirmButton:false, timer:2000});
+                                   }
+                               }).saveRecord('Flujos', spreadFlujo, null);
+                           } else {
+                               appData = d2; window.normalizePhases(); Swal.close(); window.actualizarBadgeAlertas(); window.cambiarAlertaTab(alertaSubTab);
+                               if(m.tipo === 'parcial' && m.montoCap < originalMonto) {
+                                   Swal.fire({title:'¡Retiro registrado!', text:'Ahora registraremos el capital restante como nueva inversión.', icon:'success', timer:2000, showConfirmButton:false});
+                                   setTimeout(() => { let defaultValues = {}; defaultValues[idxInversor] = row[idxInversor]; defaultValues[idxMonto] = (originalMonto - m.montoCap).toString(); window.openModal('Commitments', null, defaultValues); }, 2000);
+                               } else {
+                                   Swal.fire({toast:true, position:'top-end', icon:'success', title:'Retiro exitoso', showConfirmButton:false, timer:2000});
+                               }
+                           }
+                        }).saveRecord('Flujos', newFlujo, null);
+                    }).saveRecord('Commitments', row, rowIndex);
+                }
+            }
+          });
+      }
+    }
+
+    // ======================================================================
+    // 6. TABLAS GENERALES Y CRUD
+    // ======================================================================
+    window.inversionesSubTab = window.inversionesSubTab || 'Ronda';
+
+    window.cambiarInversionesTab = function(tab) {
+        window.inversionesSubTab = tab;
+        window.renderTableView('Commitments', document.getElementById('contentArea'));
+    }
+
+    window.inversionesSubTab = window.inversionesSubTab || 'Ronda';
+
+    window.cambiarInversionesTab = function(tab) {
+        window.inversionesSubTab = tab;
+        window.renderTableView('Commitments', document.getElementById('contentArea'));
+    }
+
+    // NUEVO: Función para cambiar el check "Transferido" directamente desde la tabla
+    window.toggleTransferido = function(rowIndex, isChecked) {
+        const sheetName = 'Commitments';
+        const row = appData.sheets[sheetName].rows[rowIndex];
+        const idxTransferido = appData.sheets[sheetName].headers.findIndex(h => h.toLowerCase() === 'transferido');
+        
+        if(idxTransferido > -1) {
+            row[idxTransferido] = isChecked ? 'Sí' : 'No';
+            window.guardarSilencioso(sheetName, row, rowIndex, isChecked ? 'Marcado como Transferido' : 'Desmarcado');
+            // Re-renderizamos sutilmente la tabla para actualizar los colores
+            setTimeout(() => window.renderTableView(sheetName, document.getElementById('contentArea')), 400);
+        }
+    }
+
+    // NUEVO: Interceptor del botón "Nuevo Registro"
+    window.preOpenModal = function(sheetName) {
+        if(sheetName === 'Commitments') {
+            Swal.fire({
+                title: 'Tipo de Inversión',
+                text: 'Selecciona el formato de la operación a registrar:',
+                icon: 'question',
+                showCancelButton: true,
+                showDenyButton: true,
+                confirmButtonText: '<i class="fa-solid fa-layer-group"></i> En Ronda',
+                denyButtonText: '<i class="fa-solid fa-file-contract"></i> Única / Préstamo',
+                cancelButtonText: 'Cancelar',
+                confirmButtonColor: '#3b82f6', // Azul
+                denyButtonColor: '#8b5cf6' // Violeta
+            }).then((result) => {
+                let idxTipo = appData.sheets['Commitments'].headers.indexOf('Tipo de Operación');
+                let defVals = {};
+                if(result.isConfirmed) {
+                    if(idxTipo > -1) defVals[idxTipo] = 'Ronda';
+                    window.openModal(sheetName, null, defVals);
+                } else if (result.isDenied) {
+                    if(idxTipo > -1) defVals[idxTipo] = 'Única';
+                    window.openModal(sheetName, null, defVals);
+                }
+            });
+        } else {
+            window.openModal(sheetName, null);
+        }
+    }
+
+    window.inversionesSubTab = window.inversionesSubTab || 'Ronda';
+
+    window.cambiarInversionesTab = function(tab) {
+        window.inversionesSubTab = tab;
+        window.renderTableView('Commitments', document.getElementById('contentArea'));
+    }
+
+    // NUEVO: Manejador del Check "Transferido" por ID real
+    window.toggleTransferido = function(recordId, isChecked) {
+        const sheetName = 'Commitments';
+        const row = appData.sheets[sheetName].rows.find(r => r[0] === recordId);
+        if(!row) return;
+
+        const idxTransferido = appData.sheets[sheetName].headers.findIndex(h => h.toLowerCase() === 'transferido');
+        if(idxTransferido > -1) {
+            row[idxTransferido] = isChecked ? 'Sí' : 'No';
+            window.guardarSilencioso(sheetName, row, recordId, isChecked ? 'Marcado como Transferido' : 'Desmarcado');
+            setTimeout(() => window.renderTableView(sheetName, document.getElementById('contentArea')), 400);
+        }
+    }
+
+    // NUEVO: Interceptor de "Nuevo Registro" para Preguntar Tipo
+    window.preOpenModal = function(sheetName) {
+        if(sheetName === 'Commitments') {
+            Swal.fire({
+                title: 'Seleccionar Tipo de Inversión',
+                text: 'Elige el formato de la operación a registrar:',
+                icon: 'question',
+                showCancelButton: true,
+                showDenyButton: true,
+                confirmButtonText: '<i class="fa-solid fa-layer-group mr-1"></i> En Ronda',
+                denyButtonText: '<i class="fa-solid fa-file-contract mr-1"></i> Única / Préstamo',
+                cancelButtonText: 'Cancelar',
+                confirmButtonColor: '#3b82f6',
+                denyButtonColor: '#8b5cf6'
+            }).then((result) => {
+                let idxTipo = appData.sheets['Commitments'].headers.findIndex(h => h.toLowerCase().includes('tipo de oper'));
+                let defVals = {};
+                if(result.isConfirmed) {
+                    if(idxTipo > -1) defVals[idxTipo] = 'Ronda';
+                    window.openModal(sheetName, null, defVals);
+                } else if (result.isDenied) {
+                    if(idxTipo > -1) defVals[idxTipo] = 'Única';
+                    window.openModal(sheetName, null, defVals);
+                }
+            });
+        } else {
+            window.openModal(sheetName, null);
+        }
+    }
+
+    window.renderTableView = function(sheetName, container) {
+      if(!appData.sheets[sheetName]) {
+          container.innerHTML = `<div class="flex flex-col items-center justify-center h-full p-8 text-gray-500"><i class="fa-solid fa-triangle-exclamation text-6xl text-orange-400 mb-4"></i><h3 class="text-xl font-bold text-gray-700">Pestaña no encontrada</h3></div>`;
+          return;
+      }
+      
+      const sheet = appData.sheets[sheetName];
+      let visibleIndices = []; let visibleHeadersHtml = '';
+      
+      sheet.headers.forEach((h, i) => {
+          let meta = (appData.metadata[sheetName] && appData.metadata[sheetName][h]) ? appData.metadata[sheetName][h] : {visible: true};
+          let hLow = h.toLowerCase();
+          
+          if(h === 'Estado Alerta' || h === 'Último Recontacto' || h === 'Veces Recontactado' || h === 'Tipo de Operación') meta.visible = false;
+
+          // LÓGICA C.F.O: Ocultar columnas exclusivas según la pestaña
+          if(sheetName === 'Commitments') {
+              if(window.inversionesSubTab === 'Ronda') {
+                  // Ocultar de la tabla lo que es de Única
+                  if(hLow.includes('tasa aplicada') || hLow.includes('tna') || hLow.includes('iva') || hLow.includes('préstito') || hLow.includes('cuotas') || hLow.includes('amortización') || hLow.includes('plazo de pago') || hLow === 'transferido') return; 
+              } else if(window.inversionesSubTab === 'Única') {
+                  // Ocultar de la tabla lo que es de Ronda
+                  if(hLow === 'ronda' || hLow.includes('círculo aplicado') || hLow.includes('spread aplicado') || hLow.includes('ltv proye')) return; 
+              }
+          }
+
+          if(meta.visible !== false) {
+              visibleIndices.push(i);
+              visibleHeadersHtml += `
+                <th class="px-6 py-4 whitespace-nowrap sortable border-b border-gray-200" onclick="window.sortTable(${i})">
+                  <div class="flex items-center gap-2">${h} ${sortState.column === i ? (sortState.asc ? '<i class="fa-solid fa-arrow-down-a-z text-xs"></i>' : '<i class="fa-solid fa-arrow-up-z-a text-xs"></i>') : '<i class="fa-solid fa-sort text-gray-300 text-xs"></i>'}</div>
+                </th>`;
+          }
+      });
+
+      const searchOptions = visibleIndices.map(i => `<option value="${i}">${sheet.headers[i]}</option>`).join('');
+
+      let subTabsHtml = '';
+      let rowsToRender = sheet.rows;
+
+      if(sheetName === 'Commitments') {
+          let idxTipoOp = sheet.headers.findIndex(h => h.toLowerCase().includes('tipo de oper'));
+          if(idxTipoOp > -1) {
+              rowsToRender = sheet.rows.filter(r => {
+                  let tipo = (r[idxTipoOp] || '').toString().toLowerCase();
+                  if(window.inversionesSubTab === 'Ronda') return tipo.includes('ronda') || tipo === ''; 
+                  if(window.inversionesSubTab === 'Única') return tipo.includes('única') || tipo.includes('unica');
+                  return true;
+              });
+          }
+
+          subTabsHtml = `
+            <div class="flex gap-6 px-6 pt-4 border-b border-gray-200 bg-white mb-4 rounded-t-lg">
+                <button onclick="window.cambiarInversionesTab('Ronda')" class="pb-3 px-2 ${window.inversionesSubTab==='Ronda' ? 'dash-tab-active' : 'dash-tab-inactive'} transition-colors text-sm"><i class="fa-solid fa-layer-group mr-2"></i>Inversiones en Rondas</button>
+                <button onclick="window.cambiarInversionesTab('Única')" class="pb-3 px-2 ${window.inversionesSubTab==='Única' ? 'dash-tab-active' : 'dash-tab-inactive'} transition-colors text-sm"><i class="fa-solid fa-file-contract mr-2"></i>Inversiones Únicas / Préstamos</button>
+            </div>
+          `;
+      }
+
+      container.innerHTML = `
+        <div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden flex flex-col h-full" style="color:var(--text-color);">
+          ${subTabsHtml}
+          <div class="p-4 border-b border-gray-200 flex flex-wrap gap-4 items-center bg-gray-50 justify-between ${sheetName === 'Commitments' ? 'rounded-none border-t-0 pt-0' : ''}">
+            <div class="flex flex-wrap gap-3 items-center w-full lg:w-auto flex-1">
+              <select id="searchColumn" class="border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 outline-none bg-white text-sm"><option value="ALL">🔍 Buscar en todos</option>${searchOptions}</select>
+              <div class="relative flex-1 min-w-[200px] max-w-md">
+                <i class="fa-solid fa-search absolute left-3 top-3 text-gray-400"></i>
+                <input type="text" id="searchInput" onkeyup="window.filterTable([${visibleIndices}])" placeholder="Escribe para filtrar datos..." class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 outline-none text-sm">
+              </div>
+            </div>
+            <button onclick="window.preOpenModal('${sheetName}')" class="theme-bg px-5 py-2 rounded-lg theme-hover font-bold shadow-md text-sm text-white"><i class="fa-solid fa-plus mr-2"></i> Nuevo Registro</button>
+          </div>
+          <div class="overflow-x-auto flex-1 bg-white">
+            <table class="w-full text-left text-sm" id="dataTable">
+              <thead class="bg-slate-100 text-slate-700 font-bold sticky top-0 shadow-sm z-10"><tr><th class="px-6 py-4 w-24 text-center border-b border-gray-200">Acción</th>${visibleHeadersHtml}</tr></thead>
+              <tbody id="tableBody" class="divide-y divide-gray-100">${window.generateRowsHtml(rowsToRender, sheetName, visibleIndices)}</tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    window.generateRowsHtml = function(rows, sheetName, visibleIndices) {
+      if(rows.length === 0) return '<tr><td colspan="100%" class="p-12 text-center text-gray-500 font-medium">No hay registros en esta tabla.</td></tr>';
+      
+      let idxTransferido = -1;
+      if(sheetName === 'Commitments' && appData.sheets[sheetName]) {
+          idxTransferido = appData.sheets[sheetName].headers.findIndex(h => h.toLowerCase() === 'transferido');
+      }
+
+      return rows.map((row, index) => {
+        let viewProfileBtn = sheetName === 'Inversores' ? `<button onclick="window.openInvestorProfile('${row[0]}')" class="text-purple-600 hover:text-purple-800 bg-purple-50 hover:bg-purple-100 p-2 rounded-full transition-colors ml-1" title="Ver Inteligencia Inversor"><i class="fa-solid fa-eye text-xs"></i></button>` : '';
+
+        // Evaluar Checkbox y Pintar Fila Verde (Fijo, sin depender del hover)
+        let isTransferred = false;
+        if(idxTransferido > -1) {
+            let val = row[idxTransferido];
+            if(val === 'Sí' || val === true || val === 'true') isTransferred = true;
+        }
+        let rowClass = isTransferred ? 'bg-green-100 hover:bg-green-200' : 'bg-white hover:bg-slate-50';
+
+        return `
+        <tr class="${rowClass} transition-colors group" data-index="${index}">
+          <td class="px-6 py-3 whitespace-nowrap text-center">
+            <div class="flex items-center justify-center gap-1 opacity-70 group-hover:opacity-100 transition-opacity">
+              <button onclick="window.openModal('${sheetName}', '${row[0]}')" class="text-blue-600 hover:text-blue-800 bg-blue-50 hover:bg-blue-100 p-2 rounded-full transition-colors"><i class="fa-solid fa-pen text-xs"></i></button>
+              <button onclick="window.deleteRecord('${sheetName}', '${row[0]}')" class="text-red-500 hover:text-red-700 bg-red-50 hover:bg-red-100 p-2 rounded-full transition-colors"><i class="fa-solid fa-trash text-xs"></i></button>
+              ${viewProfileBtn}
+            </div>
+          </td>
+          ${visibleIndices.map(i => {
+              let cellContent = row[i];
+              let headerStr = (appData.sheets[sheetName].headers[i]||'').toString().toLowerCase();
+
+              // RENDER INTERACTIVO DEL CHECKBOX
+              if(sheetName === 'Commitments' && headerStr === 'transferido') {
+                  let chk = isTransferred ? 'checked' : '';
+                  return `<td class="px-6 py-4 text-center"><input type="checkbox" class="w-5 h-5 text-green-600 bg-white border-gray-300 rounded cursor-pointer shadow-sm" ${chk} onchange="window.toggleTransferido('${row[0]}', this.checked)"></td>`;
+              }
+
+              if(sheetName === 'Inversores' && headerStr.includes('kyc') && typeof cellContent === 'string' && cellContent.startsWith('http')) {
+                  cellContent = `<a href="${cellContent}" target="_blank" class="bg-blue-100 text-blue-700 hover:bg-blue-200 px-3 py-1 rounded-full text-xs font-bold transition-colors inline-block"><i class="fa-solid fa-folder-open mr-1"></i> Ver KYC</a>`;
+              }
+              else if(typeof cellContent === 'string' && cellContent.startsWith('http')) {
+                  cellContent = `<a href="${cellContent}" target="_blank" class="text-blue-500 hover:text-blue-700 underline font-medium"><i class="fa-solid fa-cloud-arrow-down mr-1"></i> Archivo</a>`;
+              } 
+              else { cellContent = window.limpiarTextoID(cellContent); }
+
+              if(!isNaN(row[i]) && row[i] !== '' && sheetName !== 'Inversores' && i !== 0) {
+                 if(headerStr.includes('monto') || headerStr.includes('ltv') || headerStr.includes('$')) cellContent = window.formatearMoneda(row[i]);
+              }
+              return `<td class="px-6 py-4 whitespace-nowrap text-gray-700">${cellContent}</td>`;
+          }).join('')}
+        </tr>
+      `}).join('');
+    }
+
+    window.sortTable = function(colIndex) {
+      if (sortState.column === colIndex) { sortState.asc = !sortState.asc; } else { sortState.column = colIndex; sortState.asc = true; }
+      const sheetName = currentTab; const rows = [...appData.sheets[sheetName].rows];
+      rows.sort((a, b) => {
+        let valA = a[colIndex] ? a[colIndex].toString().toLowerCase() : ''; let valB = b[colIndex] ? b[colIndex].toString().toLowerCase() : '';
+        if (!isNaN(valA) && valA !== '' && !isNaN(valB) && valB !== '') { valA = Number(valA); valB = Number(valB); }
+        if (valA < valB) return sortState.asc ? -1 : 1; if (valA > valB) return sortState.asc ? 1 : -1; return 0;
+      });
+      appData.sheets[sheetName].rows = rows;
+      window.renderTableView(sheetName, document.getElementById('contentArea'));
+    }
+
+    window.filterTable = function(visibleIndices) {
+      const input = document.getElementById("searchInput").value.toLowerCase().trim();
+      const colFilter = document.getElementById("searchColumn").value;
+      const rows = document.getElementById("tableBody").getElementsByTagName("tr");
+      for (let i = 0; i < rows.length; i++) {
+        if(!rows[i].hasAttribute('data-index')) continue;
+        let cells = rows[i].getElementsByTagName("td"); let show = false;
+        if (colFilter === "ALL") {
+          for(let j=1; j<cells.length; j++) { if (cells[j].innerText.toLowerCase().trim().includes(input)) { show = true; break; } }
+        } else {
+            let tdIndex = visibleIndices.indexOf(parseInt(colFilter)) + 1;
+            if(tdIndex > 0) show = cells[tdIndex].innerText.toLowerCase().trim().includes(input);
+        }
+        rows[i].style.display = (show || input === '') ? "" : "none";
+      }
+    }
+
+    window.openModal = function(sheetName, recordId, defaultValues = null) {
+      currentEditSheet = sheetName; currentEditIndex = recordId; // Guardamos el ID Real
+      const sheet = appData.sheets[sheetName];
+      
+      let rowData = null;
+      if(recordId !== null) {
+          rowData = sheet.rows.find(r => r[0] === recordId);
+      }
+      
+      let titleIdHtml = '';
+      if(rowData && rowData[0]) { titleIdHtml = `<span class="text-sm font-normal text-gray-500 ml-2">(${rowData[0]})</span>`; }
+      
+      document.getElementById('modalTitle').innerHTML = recordId !== null ? `<i class="fa-solid fa-pen-to-square mr-2 theme-text"></i> Editar Registro ${titleIdHtml}` : `<i class="fa-solid fa-file-circle-plus mr-2 theme-text"></i> Nuevo Registro en ${sheetName}`;
+      const form = document.getElementById('dynamicForm'); form.innerHTML = '';
+      
+      let selectsToInit = []; 
+      let idxOportunidad = -1, idxInversorCom = -1, idxFecha = -1, idxVencimiento = -1, idxMonto = -1;
+      let idxTasaCom = -1, idxSpreadCom = -1, idxLtvCom = -1, idxCirculoCom = -1;
+      let idxTipoOp = -1, idxIva = -1, idxPrestito = -1, idxCuotas = -1, idxAmortizacion = -1, idxPlazoPagos = -1, idxTransferido = -1;
+      let kycEstadoId = null, kycLinkId = null;
+
+      sheet.headers.forEach((header, i) => {
+        let val = rowData ? rowData[i] : '';
+        if(recordId === null && defaultValues && defaultValues[i] !== undefined) val = defaultValues[i];
+
+        let meta = (appData.metadata[sheetName] && appData.metadata[sheetName][header]) ? appData.metadata[sheetName][header] : {};
+        if(header === 'Estado Alerta' || header === 'Último Recontacto' || header === 'Veces Recontactado') {
+             form.innerHTML += `<input type="hidden" id="input_${i}" value="${val}">`; return; 
+        }
+
+        if(i === 0) { form.innerHTML += `<input type="hidden" id="input_${i}" value="${val}">`; return; }
+
+        let type = meta.type || 'text'; let isRequired = meta.required ? 'required' : '';
+        let pattern = meta.regex ? `pattern="${meta.regex}"` : ''; let title = meta.warningMsg ? `title="${meta.warningMsg}"` : '';
+        let helpText = meta.warningMsg ? `<p class="text-[10px] text-gray-400 mt-1"><i class="fa-solid fa-circle-info mr-1"></i>${meta.warningMsg}</p>` : '';
+        let isEditable = meta.editable !== false;
+
+        let hLower = (header||'').toString().toLowerCase();
+        let divDisplay = '';
+
+        if(sheetName === 'Commitments') {
+            if(hLower.includes('tipo de oper')) { idxTipoOp = i; divDisplay = 'hidden'; } // Oculto el selector
+            
+            if(hLower === 'oportunidad' || hLower === 'id oportunidad' || hLower === 'inversión' || hLower === 'ronda' || hLower === 'id ronda') idxOportunidad = i;
+            if(hLower === 'inversor' || hLower === 'id inversor') idxInversorCom = i;
+            if((hLower === 'fecha' || hLower === 'fecha inicio') && !hLower.includes('vencimiento')) idxFecha = i;
+            if(hLower === 'monto invertido' || hLower.includes('monto')) idxMonto = i;
+            
+            // Campos de Ronda
+            if(hLower.includes('spread apli')) { idxSpreadCom = i; isEditable = false; }
+            if(hLower.includes('ltv proye')) { idxLtvCom = i; isEditable = false; }
+            if(hLower.includes('círculo apli')) { idxCirculoCom = i; isEditable = false; }
+            
+            // Campos de Única + Tasa TNA
+            if(hLower.includes('tasa apli') || hLower.includes('tna')) { idxTasaCom = i; helpText = '<p class="text-[10px] text-orange-500 mt-1">Se auto-calcula para Rondas o se edita para Únicas</p>'; }
+            if(hLower.includes('calcula iva')) idxIva = i;
+            if(hLower.includes('% préstamo') || hLower.includes('% préstito')) idxPrestito = i;
+            if(hLower.includes('total de cuotas') || hLower.includes('meses')) idxCuotas = i;
+            if(hLower.includes('tipo de amort')) idxAmortizacion = i;
+            if(hLower.includes('plazo de pago')) idxPlazoPagos = i;
+            if(hLower.includes('transferido')) idxTransferido = i;
+
+            if(hLower.includes('vencimiento')) {
+                idxVencimiento = i; isEditable = false; 
+                helpText = '<p class="text-[10px] text-orange-500 mt-1 font-semibold"><i class="fa-solid fa-calculator mr-1"></i>Calculado según Plazo/Cuotas.</p>';
+            }
+        }
+        
+        if(sheetName === 'Inversores') {
+            if(hLower.includes('estado kyc')) kycEstadoId = `input_${i}`;
+            if(hLower.includes('link kyc')) {
+                kycLinkId = `container_${i}`;
+                type = 'url';
+                helpText = '<p class="text-[10px] text-blue-500 mt-1 font-semibold">Pega el enlace a la carpeta/doc KYC aquí.</p>';
+                let estVal = rowData ? (rowData[sheet.headers.findIndex(h=>h.toLowerCase().includes('estado kyc'))]||'').toString().toLowerCase() : '';
+                if(estVal !== 'verificado' && estVal !== 'sí' && estVal !== 'si' && !val) divDisplay = 'hidden';
+            }
+        }
+
+        let isReadonlyAttr = isEditable ? '' : 'readonly class="bg-gray-100 cursor-not-allowed border-dashed text-gray-500" tabindex="-1"';
+        let disabledAttr = isEditable ? '' : 'disabled class="bg-gray-100 cursor-not-allowed border-dashed text-gray-500"';
+
+        let listOptions = [];
+        if(meta.options) listOptions = meta.options.split(',').map(s=>s.trim());
+        else if(appData.listas[header]) listOptions = appData.listas[header];
+        else if((header||'').toString().toLowerCase().includes('inversor') && sheetName !== 'Inversores' && appData.sheets['Inversores']) listOptions = appData.sheets['Inversores'].rows.map(r => r[0] + ' - ' + r[1]); 
+        else if(((header||'').toString().toLowerCase().includes('oportunidad') || (header||'').toString().toLowerCase().includes('inversión') || (header||'').toString().toLowerCase().includes('ronda')) && sheetName !== 'Oportunidades' && appData.sheets['Oportunidades']) listOptions = appData.sheets['Oportunidades'].rows.map(r => r[0] + ' - ' + r[1]); 
+        else if(((header||'').toString().toLowerCase().includes('responsable') || (header||'').toString().toLowerCase().includes('personal') || (header||'').toString().toLowerCase().includes('asignación')) && sheetName !== 'Personal Interno' && appData.sheets['Personal Interno']) listOptions = appData.sheets['Personal Interno'].rows.map(r => r[0] + ' - ' + r[1]); 
+        else if(sheetName === 'Inversores' && hLower.includes('estado kyc') && listOptions.length === 0) listOptions = ['Pendiente', 'Verificado', 'Rechazado'];
+
+        if(listOptions.length > 0 && type !== 'select-multiple') type = 'select';
+
+        if (type === 'select' || type === 'select-multiple') {
+          let isMultiple = type === 'select-multiple' ? 'multiple="multiple"' : '';
+          if(isMultiple) selectsToInit.push(`input_${i}`);
+          
+          let valArray = val ? val.toString().split(',').map(s=>s.trim()) : [];
+          let optionsHtml = listOptions.map(opt => {
+              let isSelected = valArray.includes(opt) ? 'selected' : '';
+              return `<option value="${opt}" ${isSelected}>${opt}</option>`;
+          }).join('');
+          
+          form.innerHTML += `
+            <div class="flex flex-col ${divDisplay}" id="container_${i}">
+              <label class="text-xs font-bold text-slate-700 uppercase mb-1 flex justify-between"><span>${header} ${isRequired?'<span class="text-red-500">*</span>':''}</span></label>
+              <select id="input_${i}" ${isRequired} ${disabledAttr} ${isMultiple} class="w-full border border-gray-300 px-3 py-2 rounded-lg focus:ring-2 focus:ring-orange-500 bg-white select2-target">
+                ${!isMultiple ? '<option value="">Seleccionar...</option>' : ''}
+                ${optionsHtml}
+              </select>
+              ${helpText}
+            </div>`;
+            
+        } else if (type === 'boolean') {
+             let isChecked = (val === true || val === 'Sí' || val === 'true') ? 'checked' : '';
+             form.innerHTML += `
+            <div class="flex flex-col justify-center ${divDisplay}" id="container_${i}">
+              <label class="text-xs font-bold text-slate-700 uppercase mb-2"><span>${header}</span></label>
+              <label class="flex items-center cursor-pointer">
+                <div class="relative">
+                  <input type="checkbox" id="input_${i}" class="sr-only toggle-checkbox" ${isChecked} ${disabledAttr}>
+                  <div class="block bg-gray-300 w-10 h-6 rounded-full toggle-label"></div>
+                  <div class="dot absolute left-1 top-1 bg-white w-4 h-4 rounded-full transition transform"></div>
+                </div>
+                <span class="ml-3 text-sm font-semibold" id="text_input_${i}">${isChecked ? 'SÍ' : 'NO'}</span>
+              </label>
+            </div>`;
+            setTimeout(() => {
+                let chk = document.getElementById(`input_${i}`);
+                if(chk) chk.addEventListener('change', function() { document.getElementById(`text_input_${i}`).innerText = this.checked ? 'SÍ' : 'NO'; });
+            }, 100);
+        } else if (type === 'file') {
+             form.innerHTML += `
+            <div class="flex flex-col ${divDisplay}" id="container_${i}">
+              <label class="text-xs font-bold text-slate-700 uppercase mb-1 flex justify-between items-center"><span>${header} ${isRequired?'<span class="text-red-500">*</span>':''}</span></label>
+              <input type="file" id="input_file_${i}" ${disabledAttr} class="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-orange-50 file:text-orange-700 hover:file:bg-orange-100 border border-gray-300 rounded-lg p-1">
+              <input type="hidden" id="input_${i}" value="${val}">
+              ${val && val.startsWith('http') ? `<p class="text-xs mt-1 text-blue-500"><a href="${val}" target="_blank"><i class="fa-solid fa-arrow-up-right-from-square"></i> Archivo guardado</a></p>` : (val ? `<p class="text-xs mt-1 text-green-500"><i class="fa-solid fa-check"></i> Documento cargado</p>` : '')}
+              ${helpText}
+            </div>`;
+        } else {
+          let stepAttr = (type === 'number') ? 'step="any"' : '';
+          form.innerHTML += `
+            <div class="flex flex-col ${divDisplay}" id="container_${i}">
+              <label class="text-xs font-bold text-slate-700 uppercase mb-1 flex justify-between"><span>${header} ${isRequired?'<span class="text-red-500">*</span>':''}</span></label>
+              <input type="${type}" ${stepAttr} id="input_${i}" value="${val}" ${isReadonlyAttr} ${isRequired} ${pattern} ${title}
+                class="w-full border border-gray-300 px-3 py-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 text-sm">
+              ${helpText}
+            </div>`;
+        }
+      });
+      
+      document.getElementById('crudModal').classList.remove('hidden');
+      setTimeout(() => { selectsToInit.forEach(id => { $(`#${id}`).select2({ placeholder: "Seleccionar opciones...", allowClear: true }); }); }, 100);
+
+      // Event Listeners Dinámicos
+      if(sheetName === 'Commitments') {
+          let tipoOpSelect = document.getElementById(`input_${idxTipoOp}`);
+          
+          const updateFormVisibility = () => {
+              if(!tipoOpSelect) return;
+              let isUnica = tipoOpSelect.value.toLowerCase().includes('única') || tipoOpSelect.value.toLowerCase().includes('unica');
+              
+              let rondaFields = [idxOportunidad, idxCirculoCom, idxSpreadCom, idxLtvCom];
+              let unicaFields = [idxTasaCom, idxIva, idxPrestito, idxCuotas, idxAmortizacion, idxPlazoPagos, idxTransferido];
+              let tasaInput = document.getElementById(`input_${idxTasaCom}`);
+
+              // Mostrar/Ocultar campos en base a la lógica de Única o Ronda
+              rondaFields.forEach(id => {
+                  if(id > -1) { let c = document.getElementById(`container_${id}`); if(c) { if(isUnica) c.classList.add('hidden'); else c.classList.remove('hidden'); } }
+              });
+
+              unicaFields.forEach(id => {
+                  if(id > -1) { let c = document.getElementById(`container_${id}`); if(c) { if(isUnica) c.classList.remove('hidden'); else c.classList.add('hidden'); } }
+              });
+
+              if(tasaInput) {
+                  if(isUnica) {
+                      tasaInput.removeAttribute('readonly');
+                      tasaInput.classList.remove('bg-gray-100', 'cursor-not-allowed', 'border-dashed', 'text-gray-500');
+                  } else {
+                      tasaInput.setAttribute('readonly', 'true');
+                      tasaInput.classList.add('bg-gray-100', 'cursor-not-allowed', 'border-dashed', 'text-gray-500');
+                  }
+              }
+          };
+
+          if(tipoOpSelect) {
+              tipoOpSelect.addEventListener('change', () => { updateFormVisibility(); calculateFinance(); });
+              setTimeout(() => { updateFormVisibility(); calculateFinance(); }, 150); 
+          }
+
+          const calculateFinance = () => {
+              let isUnica = tipoOpSelect && (tipoOpSelect.value.toLowerCase().includes('única') || tipoOpSelect.value.toLowerCase().includes('unica'));
+
+              let opSelect = idxOportunidad > -1 ? document.getElementById(`input_${idxOportunidad}`) : null;
+              let invSelect = idxInversorCom > -1 ? document.getElementById(`input_${idxInversorCom}`) : null;
+              let fechaInput = idxFecha > -1 ? document.getElementById(`input_${idxFecha}`) : null;
+              let vencInput = idxVencimiento > -1 ? document.getElementById(`input_${idxVencimiento}`) : null;
+              let montoInput = idxMonto > -1 ? document.getElementById(`input_${idxMonto}`) : null;
+              
+              if(isUnica) {
+                  // Vencimiento por Cuotas (Meses)
+                  let cuotasInput = idxCuotas > -1 ? document.getElementById(`input_${idxCuotas}`) : null;
+                  if(cuotasInput && fechaInput && fechaInput.value && vencInput) {
+                      let meses = parseInt(cuotasInput.value) || 0;
+                      if(meses > 0) {
+                          let fInicio = new Date(fechaInput.value);
+                          if(!isNaN(fInicio)) {
+                              fInicio.setMonth(fInicio.getMonth() + meses);
+                              vencInput.value = fInicio.toISOString().split('T')[0];
+                          }
+                      }
+                  }
+              } else {
+                  // Finanzas Automáticas para Ronda
+                  let circuloInput = idxCirculoCom > -1 ? document.getElementById(`input_${idxCirculoCom}`) : null;
+                  let tasaInput = idxTasaCom > -1 ? document.getElementById(`input_${idxTasaCom}`) : null;
+                  let spreadInput = idxSpreadCom > -1 ? document.getElementById(`input_${idxSpreadCom}`) : null;
+                  let ltvInput = idxLtvCom > -1 ? document.getElementById(`input_${idxLtvCom}`) : null;
+                  
+                  if(!opSelect || !appData.sheets['Oportunidades']) return;
+
+                  let opId = opSelect.value.split(' - ')[0]; 
+                  let invId = invSelect ? invSelect.value.split(' - ')[0] : '';
+                  
+                  let opRow = appData.sheets['Oportunidades'].rows.find(r => r[0] === opId);
+                  let invRow = appData.sheets['Inversores'] ? appData.sheets['Inversores'].rows.find(r => r[0] === invId) : null;
+                  
+                  if(opRow) {
+                      let idxPlazo = appData.sheets['Oportunidades'].headers.findIndex(h => (h||'').toString().toLowerCase().includes('plazo'));
+                      let dias = parseInt(opRow[idxPlazo]) || 0;
+                      if(dias > 0 && fechaInput && fechaInput.value && vencInput) {
+                          let fInicio = new Date(fechaInput.value);
+                          if(!isNaN(fInicio)) {
+                              fInicio.setDate(fInicio.getDate() + dias + 1);
+                              vencInput.value = fInicio.toISOString().split('T')[0];
+                          }
+                      }
+                      
+                      let circulo = 'Bronce'; 
+                      if(invRow) {
+                          let idxCirculoInv = window.getColIdx('Inversores', '', 'círculo');
+                          if(idxCirculoInv > -1 && invRow[idxCirculoInv]) circulo = invRow[idxCirculoInv].toString().trim();
+                      }
+                      if(circuloInput) circuloInput.value = circulo;
+
+                      let tasaBase = 0; let spreadBase = 0;
+                      let hOpp = appData.sheets['Oportunidades'].headers;
+                      
+                      let oIdxTasaCirculo = hOpp.findIndex(h => h.toLowerCase().includes('tasa') && h.toLowerCase().includes(circulo.toLowerCase()));
+                      let oIdxTasaGeneral = hOpp.findIndex(h => h.toLowerCase().includes('tasa') && !h.toLowerCase().includes('oro') && !h.toLowerCase().includes('plata') && !h.toLowerCase().includes('bronce'));
+                      if(oIdxTasaCirculo > -1) tasaBase = opRow[oIdxTasaCirculo];
+                      else if(oIdxTasaGeneral > -1) tasaBase = opRow[oIdxTasaGeneral];
+
+                      let oIdxSpreadCirculo = hOpp.findIndex(h => h.toLowerCase().includes('spread') && h.toLowerCase().includes(circulo.toLowerCase()));
+                      let oIdxSpreadGeneral = hOpp.findIndex(h => h.toLowerCase().includes('spread') && !h.toLowerCase().includes('oro') && !h.toLowerCase().includes('plata') && !h.toLowerCase().includes('bronce'));
+                      if(oIdxSpreadCirculo > -1) spreadBase = opRow[oIdxSpreadCirculo];
+                      else if(oIdxSpreadGeneral > -1) spreadBase = opRow[oIdxSpreadGeneral];
+
+                      if(tasaInput) tasaInput.value = tasaBase;
+                      if(spreadInput) spreadInput.value = spreadBase;
+
+                      if(ltvInput && montoInput) {
+                          let sDec = window.parseTasa(spreadBase);
+                          let mVal = parseFloat(montoInput.value) || 0;
+                          ltvInput.value = (mVal * sDec).toFixed(2);
+                      }
+                  }
+              }
+          };
+          
+          if(idxOportunidad > -1) document.getElementById(`input_${idxOportunidad}`).addEventListener('change', calculateFinance);
+          if(idxInversorCom > -1) document.getElementById(`input_${idxInversorCom}`).addEventListener('change', calculateFinance);
+          if(idxFecha > -1) document.getElementById(`input_${idxFecha}`).addEventListener('change', calculateFinance);
+          if(idxMonto > -1) document.getElementById(`input_${idxMonto}`).addEventListener('input', calculateFinance);
+          if(idxCuotas > -1) document.getElementById(`input_${idxCuotas}`).addEventListener('input', calculateFinance);
+      }
+
+      if(sheetName === 'Inversores' && kycEstadoId && kycLinkId) {
+          document.getElementById(kycEstadoId).addEventListener('change', function(e) {
+              let v = e.target.value.toLowerCase();
+              if(v === 'verificado' || v === 'sí' || v === 'si') document.getElementById(kycLinkId).classList.remove('hidden');
+              else document.getElementById(kycLinkId).classList.add('hidden');
+          });
+      }
+    }
+
+    window.closeModal = function() { document.getElementById('crudModal').classList.add('hidden'); }
+
+    window.saveFormData = async function() {
+      const sheet = appData.sheets[currentEditSheet];
+      let newRow = Array(sheet.headers.length).fill('');
+      let filePromises = [];
+
+      sheet.headers.forEach((h, i) => {
+        let meta = (appData.metadata[currentEditSheet] && appData.metadata[currentEditSheet][h]) ? appData.metadata[currentEditSheet][h] : {};
+        let el = document.getElementById(`input_${i}`);
+        
+        if (el) {
+            if(meta.type === 'boolean') {
+                newRow[i] = el.checked ? 'Sí' : 'No';
+            } else if (meta.type === 'select-multiple') {
+                let selected = $(`#input_${i}`).val() || [];
+                newRow[i] = selected.join(', ');
+            } else if (meta.type === 'file') {
+                let fileInput = document.getElementById(`input_file_${i}`);
+                if(fileInput && fileInput.files.length > 0) {
+                    let file = fileInput.files[0];
+                    let folderId = meta.folder || '';
+                    if(folderId.includes('folders/')) folderId = folderId.split('folders/')[1].split('?')[0];
+
+                    let p = new Promise(resolve => {
+                        let reader = new FileReader();
+                        reader.onload = e => {
+                            let base64 = e.target.result.split(',')[1];
+                            resolve({ isFile: true, name: file.name, mimeType: file.type, base64: base64, folderId: folderId });
+                        };
+                        reader.readAsDataURL(file);
+                    }).then(res => { newRow[i] = res; });
+                    filePromises.push(p);
+                } else {
+                    newRow[i] = document.getElementById(`input_${i}`).value;
+                }
+            } else {
+                newRow[i] = el.value;
+            }
+        }
+      });
+
+      await Promise.all(filePromises);
+
+      window.showLoader('Guardando y sincronizando con Google Sheets...');
+      google.script.run
+        .withFailureHandler(err => { Swal.fire({icon: 'error', title: 'Error al Guardar', text: err.message}); })
+        .withSuccessHandler(data => {
+          appData = data;
+          window.normalizePhases();
+          window.closeModal();
+          window.actualizarBadgeAlertas();
+          
+          if(currentTab === 'vencimientos') window.cambiarAlertaTab(alertaSubTab);
+          else if(currentTab === 'dashboard') window.cambiarDashTab(dashSubTab);
+          else window.changeTab(currentEditSheet);
+          
+          Swal.fire({ icon: 'success', title: '¡Guardado correctamente!', text: filePromises.length > 0 ? 'Archivo subido a Drive con éxito.' : '', showConfirmButton: false, timer: 2500 });
+        }).saveRecord(currentEditSheet, newRow, currentEditIndex);
+    }
+
+    window.guardarSilencioso = function(sheetName, rowData, recordId, msgSuccess) {
+        window.showLoader('Actualizando...');
+        google.script.run
+          .withFailureHandler(err => { Swal.fire({icon: 'error', title: 'Error de servidor', text: err.message}); })
+          .withSuccessHandler(data => {
+            appData = data; 
+            window.normalizePhases();
+            Swal.close(); window.actualizarBadgeAlertas(); window.cambiarAlertaTab(alertaSubTab);
+            Swal.fire({toast:true, position:'top-end', icon:'success', title: msgSuccess, showConfirmButton:false, timer:2000});
+        }).saveRecord(sheetName, rowData, recordId);
+    }
+
+    window.deleteRecord = function(sheetName, recordId) {
+      Swal.fire({ title: '¿Eliminar registro?', icon: 'warning', showCancelButton: true, confirmButtonColor: '#ef4444', cancelButtonText: 'Cancelar', confirmButtonText: 'Sí, eliminar'
+      }).then((result) => {
+        if (result.isConfirmed) {
+          window.showLoader('Eliminando registro...');
+          google.script.run
+            .withFailureHandler(err => { Swal.fire({icon: 'error', title: 'Error al Eliminar', text: err.message}); })
+            .withSuccessHandler(data => { appData = data; window.normalizePhases(); window.changeTab(sheetName); Swal.fire({toast:true, position:'top-end', icon:'success', title:'Eliminado', showConfirmButton:false, timer:2000}); 
+            }).deleteRecord(sheetName, recordId);
+        }
+      });
+    }
+
+    // --- CONFIGURACIÓN AVANZADA ---
+    window.renderConfig = function(container) {
+      container.innerHTML = `
+        <div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden flex flex-col h-full">
+          <div class="flex flex-wrap items-center px-6 pt-4 border-b border-gray-200 gap-8 bg-gray-50">
+            <button onclick="window.cambiarConfigTab('apariencia')" class="pb-3 px-2 ${configSubTab==='apariencia' ? 'config-tab-active' : 'config-tab-inactive'} transition-colors"><i class="fa-solid fa-palette mr-2"></i>Apariencia</button>
+            <button onclick="window.cambiarConfigTab('tablas')" class="pb-3 px-2 ${configSubTab==='tablas' ? 'config-tab-active' : 'config-tab-inactive'} transition-colors"><i class="fa-solid fa-table-columns mr-2"></i>Gestión de Tablas</button>
+            <button onclick="window.cambiarConfigTab('mapeo')" class="pb-3 px-2 ${configSubTab==='mapeo' ? 'config-tab-active' : 'config-tab-inactive'} transition-colors"><i class="fa-solid fa-link mr-2"></i>Fórmulas y Mapeo</button>
+            <button onclick="window.cambiarConfigTab('alertas')" class="pb-3 px-2 ${configSubTab==='alertas' ? 'config-tab-active' : 'config-tab-inactive'} transition-colors"><i class="fa-solid fa-bell mr-2"></i>Reglas de Alertas</button>
+          </div>
+          <div id="configContent" class="flex-1 overflow-auto bg-gray-50 p-6"></div>
+        </div>
+      `;
+      window.cambiarConfigTab(configSubTab);
+    }
+
+    window.cambiarConfigTab = function(tabName) {
+      configSubTab = tabName;
+      const container = document.getElementById('configContent');
+      document.querySelectorAll('#contentArea .border-b button').forEach(btn => {
+          if(btn.getAttribute('onclick') && btn.getAttribute('onclick').includes(`'${tabName}'`)) btn.className = `pb-3 px-2 config-tab-active transition-colors`;
+          else btn.className = `pb-3 px-2 config-tab-inactive transition-colors`;
+      });
+
+      if(tabName === 'apariencia') {
+        container.innerHTML = `
+          <div class="max-w-2xl bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+            <h3 class="font-bold text-lg mb-5 border-b border-gray-100 pb-3 flex items-center"><i class="fa-solid fa-palette text-gray-400 mr-3"></i> Diseño Institucional</h3>
+            <div class="space-y-4">
+              <div><label class="block text-sm font-semibold mb-1 text-gray-700">Nombre de la Marca (Logo)</label><input type="text" id="confLogo" value="${appData.config.logo}" class="w-full border border-gray-300 p-2 rounded outline-none text-sm"></div>
+              <div><label class="block text-sm font-semibold mb-1 text-gray-700">Color Primario</label><input type="color" id="confColor" value="${appData.config.color}" class="h-10 w-full border rounded cursor-pointer"></div>
+            </div>
+            <button onclick="window.saveThemeSettings()" class="mt-6 theme-bg w-full py-2 rounded-lg font-bold shadow-md hover:scale-[1.02] transition-transform text-white">Guardar Diseño</button>
+          </div>
+        `;
+      } else if (tabName === 'tablas') {
+        let sheetOptions = ['Inversores', 'Oportunidades', 'Commitments', 'Personal Interno', 'Flujos', 'Inversiones Internas'].map(s => `<option value="${s}">${s}</option>`).join('');
+        container.innerHTML = `
+          <div class="max-w-5xl bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+            <div class="flex items-center justify-between mb-5 border-b border-gray-100 pb-3">
+                <div class="flex items-center gap-4">
+                    <i class="fa-solid fa-table-list text-gray-400 text-lg"></i>
+                    <select id="configSheetSelector" class="border border-gray-300 p-2 rounded outline-none text-sm font-bold bg-gray-50" onchange="window.renderFieldsListTable()">
+                        ${sheetOptions}
+                    </select>
+                </div>
+                <button onclick="window.openAddFieldModal()" class="bg-slate-800 text-white px-4 py-2 rounded-lg font-bold hover:bg-slate-700 text-sm shadow-md"><i class="fa-solid fa-plus mr-2"></i>Agregar Nuevo Campo</button>
+            </div>
+            <div id="fieldsListContainerTable" class="overflow-x-auto rounded-lg border border-gray-200"></div>
+          </div>
+        `;
+        window.renderFieldsListTable();
+      } else if (tabName === 'mapeo') {
+          window.renderMappingConfig(container);
+      } else if (tabName === 'alertas') {
+         let htmlActivos = appData.config.alertPhases.activos.map((phase, idx) => `
+            <div class="flex flex-wrap md:flex-nowrap items-center gap-4 bg-gray-50 p-4 rounded-lg border border-gray-200">
+              <div class="flex-1 w-full md:w-auto"><label class="text-xs font-bold text-gray-500">Nombre Fase</label><input type="text" value="${phase.name}" id="ph_act_name_${idx}" class="w-full border p-2 rounded text-sm font-semibold" style="color:${phase.textColor}"></div>
+              <div class="w-full md:w-32"><label class="text-xs font-bold text-gray-500">Días (< a)</label><input type="number" value="${phase.days}" id="ph_act_days_${idx}" class="w-full border p-2 rounded text-sm"></div>
+              <div><label class="text-xs font-bold text-gray-500 block">Fondo</label><input type="color" value="${phase.color}" id="ph_act_color_${idx}" class="h-9 w-16 border rounded cursor-pointer block"></div>
+              <div><label class="text-xs font-bold text-gray-500 block">Texto</label><input type="color" value="${phase.textColor}" id="ph_act_text_${idx}" class="h-9 w-16 border rounded cursor-pointer block"></div>
+              <div class="pt-5"><button onclick="window.eliminarFase('activos', ${idx})" class="text-red-400 hover:text-red-600 p-2"><i class="fa-solid fa-trash"></i></button></div>
+            </div>
+         `).join('');
+         
+         let htmlRecontactos = appData.config.alertPhases.recontactos.map((phase, idx) => `
+            <div class="flex flex-wrap md:flex-nowrap items-center gap-4 bg-gray-50 p-4 rounded-lg border border-gray-200">
+              <div class="flex-1 w-full md:w-auto"><label class="text-xs font-bold text-gray-500">Nombre Fase</label><input type="text" value="${phase.name}" id="ph_rec_name_${idx}" class="w-full border p-2 rounded text-sm font-semibold" style="color:${phase.textColor}"></div>
+              <div class="w-full md:w-32"><label class="text-xs font-bold text-gray-500">Días inactivo (> a)</label><input type="number" value="${phase.days}" id="ph_rec_days_${idx}" class="w-full border p-2 rounded text-sm"></div>
+              <div><label class="text-xs font-bold text-gray-500 block">Fondo</label><input type="color" value="${phase.color}" id="ph_rec_color_${idx}" class="h-9 w-16 border rounded cursor-pointer block"></div>
+              <div><label class="text-xs font-bold text-gray-500 block">Texto</label><input type="color" value="${phase.textColor}" id="ph_rec_text_${idx}" class="h-9 w-16 border rounded cursor-pointer block"></div>
+              <div class="pt-5"><button onclick="window.eliminarFase('recontactos', ${idx})" class="text-red-400 hover:text-red-600 p-2"><i class="fa-solid fa-trash"></i></button></div>
+            </div>
+         `).join('');
+
+         container.innerHTML = `
+          <div class="max-w-4xl bg-white p-8 rounded-xl shadow-sm border border-gray-200 space-y-8">
+            <div>
+                <h3 class="font-bold text-lg mb-2 text-gray-800"><i class="fa-solid fa-clock text-orange-500 mr-2"></i> Fases: Próximos a Vencer</h3>
+                <p class="text-sm text-gray-600 mb-4">Define las fases según los <b>días restantes</b> para el vencimiento de la inversión. (Menor es peor).</p>
+                <div class="space-y-3">${htmlActivos}</div>
+                <button onclick="window.agregarFase('activos')" class="mt-3 px-4 py-2 bg-gray-200 text-gray-700 font-bold rounded hover:bg-gray-300 text-sm"><i class="fa-solid fa-plus mr-1"></i> Nueva Fase Vencimiento</button>
+            </div>
+            <hr>
+            <div>
+                <h3 class="font-bold text-lg mb-2 text-gray-800"><i class="fa-solid fa-headset text-blue-500 mr-2"></i> Fases: Recontactos (Gestión)</h3>
+                <p class="text-sm text-gray-600 mb-4">Define las fases según los <b>días de inactividad</b> desde la última vez que se contactó al inversor. (Mayor es peor).</p>
+                <div class="space-y-3">${htmlRecontactos}</div>
+                <button onclick="window.agregarFase('recontactos')" class="mt-3 px-4 py-2 bg-gray-200 text-gray-700 font-bold rounded hover:bg-gray-300 text-sm"><i class="fa-solid fa-plus mr-1"></i> Nueva Fase Recontacto</button>
+            </div>
+            <div class="mt-8 pt-4 border-t flex justify-end">
+               <button onclick="window.guardarFases()" class="px-6 py-3 theme-bg font-bold rounded shadow-lg hover:scale-[1.02] transition-transform text-white text-sm">Guardar Todas las Fases</button>
+            </div>
+          </div>`;
+      }
+    }
+    
+    window.renderMappingConfig = function(container) {
+        let m = appData.config.mapping || {};
+        let getOpts = (sheetName, selectedVal) => {
+            let opts = `<option value="">-- Detectar Automáticamente --</option>`;
+            if(appData.sheets[sheetName]) {
+                appData.sheets[sheetName].headers.forEach(h => {
+                    opts += `<option value="${h}" ${selectedVal === h ? 'selected' : ''}>${h}</option>`;
+                });
+            }
+            return opts;
+        };
+
+        container.innerHTML = `
+          <div class="max-w-4xl bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+            <h3 class="font-bold text-lg mb-2 text-gray-800"><i class="fa-solid fa-link text-blue-500 mr-2"></i> Mapeo de Variables para Dashboard</h3>
+            <p class="text-sm text-gray-500 mb-6 pb-4 border-b">Si cambias el nombre de las columnas en tus tablas, asígnalas aquí para que los cálculos financieros no se rompan.</p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div>
+                    <h4 class="font-bold text-md text-orange-600 mb-3"><i class="fa-solid fa-handshake mr-1"></i> Tabla: Inversiones (Commitments)</h4>
+                    <div class="space-y-3">
+                        <div><label class="block text-xs font-bold text-gray-600">Columna de Inversor</label><select id="map_com_inversor" class="w-full border p-2 rounded text-sm">${getOpts('Commitments', m.com_inversor)}</select></div>
+                        <div><label class="block text-xs font-bold text-gray-600">Columna de Ronda</label><select id="map_com_ronda" class="w-full border p-2 rounded text-sm">${getOpts('Commitments', m.com_ronda)}</select></div>
+                        <div><label class="block text-xs font-bold text-gray-600">Columna de Fecha (Inicio)</label><select id="map_com_fecha" class="w-full border p-2 rounded text-sm">${getOpts('Commitments', m.com_fecha)}</select></div>
+                        <div><label class="block text-xs font-bold text-gray-600">Columna de Monto Invertido</label><select id="map_com_monto" class="w-full border p-2 rounded text-sm">${getOpts('Commitments', m.com_monto)}</select></div>
+                        <div><label class="block text-xs font-bold text-gray-600">Columna de Estado (Activo/Retirado)</label><select id="map_com_estado" class="w-full border p-2 rounded text-sm">${getOpts('Commitments', m.com_estado)}</select></div>
+                        <div><label class="block text-xs font-bold text-gray-600">Columna de Vencimiento</label><select id="map_com_vencimiento" class="w-full border p-2 rounded text-sm">${getOpts('Commitments', m.com_vencimiento)}</select></div>
+                    </div>
+                </div>
+                <div class="space-y-8">
+                    <div>
+                        <h4 class="font-bold text-md text-green-600 mb-3"><i class="fa-solid fa-money-bill-trend-up mr-1"></i> Tabla: Flujos</h4>
+                        <div class="space-y-3">
+                            <div><label class="block text-xs font-bold text-gray-600">Columna de Fecha Realizada</label><select id="map_flu_fecha" class="w-full border p-2 rounded text-sm">${getOpts('Flujos', m.flu_fecha)}</select></div>
+                            <div><label class="block text-xs font-bold text-gray-600">Columna de Tipo (Aporte/Retiro)</label><select id="map_flu_tipo" class="w-full border p-2 rounded text-sm">${getOpts('Flujos', m.flu_tipo)}</select></div>
+                            <div><label class="block text-xs font-bold text-gray-600">Columna de Monto Operación</label><select id="map_flu_monto" class="w-full border p-2 rounded text-sm">${getOpts('Flujos', m.flu_monto)}</select></div>
+                            <div><label class="block text-xs font-bold text-gray-600">Columna de Inversor asociado</label><select id="map_flu_inversor" class="w-full border p-2 rounded text-sm">${getOpts('Flujos', m.flu_inversor)}</select></div>
+                            <div><label class="block text-xs font-bold text-gray-600">Columna de Ronda asociada</label><select id="map_flu_ronda" class="w-full border p-2 rounded text-sm">${getOpts('Flujos', m.flu_ronda)}</select></div>
+                            <div><label class="block text-xs font-bold text-gray-600">Columna de Comentario</label><select id="map_flu_comentario" class="w-full border p-2 rounded text-sm">${getOpts('Flujos', m.flu_comentario)}</select></div>
+                        </div>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-md text-yellow-600 mb-3"><i class="fa-solid fa-building-columns mr-1"></i> Tabla: Inv. Internas</h4>
+                        <div class="space-y-3">
+                            <div><label class="block text-xs font-bold text-gray-600">Columna de Tipo</label><select id="map_int_tipo" class="w-full border p-2 rounded text-sm">${getOpts('Inversiones Internas', m.int_tipo)}</select></div>
+                            <div><label class="block text-xs font-bold text-gray-600">Columna de Monto Invertido</label><select id="map_int_monto" class="w-full border p-2 rounded text-sm">${getOpts('Inversiones Internas', m.int_monto)}</select></div>
+                            <div><label class="block text-xs font-bold text-gray-600">Columna de Retorno Esperado (%)</label><select id="map_int_retorno" class="w-full border p-2 rounded text-sm">${getOpts('Inversiones Internas', m.int_retorno)}</select></div>
+                            <div><label class="block text-xs font-bold text-gray-600">Columna de Fecha (Inicio)</label><select id="map_int_fecha" class="w-full border p-2 rounded text-sm">${getOpts('Inversiones Internas', m.int_fecha)}</select></div>
+                            <div><label class="block text-xs font-bold text-gray-600">Columna de Vencimiento</label><select id="map_int_venc" class="w-full border p-2 rounded text-sm">${getOpts('Inversiones Internas', m.int_venc)}</select></div>
+                            <div><label class="block text-xs font-bold text-gray-600">Columna de Estado</label><select id="map_int_estado" class="w-full border p-2 rounded text-sm">${getOpts('Inversiones Internas', m.int_estado)}</select></div>
+                        </div>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-md text-purple-600 mb-3"><i class="fa-solid fa-layer-group mr-1"></i> Tabla: Rondas</h4>
+                        <div class="space-y-3">
+                            <div><label class="block text-xs font-bold text-gray-600">Columna de Estado</label><select id="map_rnd_estado" class="w-full border p-2 rounded text-sm">${getOpts('Oportunidades', m.rnd_estado)}</select></div>
+                            <div><label class="block text-xs font-bold text-gray-600">Columna de Monto Objetivo</label><select id="map_rnd_objetivo" class="w-full border p-2 rounded text-sm">${getOpts('Oportunidades', m.rnd_objetivo)}</select></div>
+                            <div><label class="block text-xs font-bold text-gray-600">Columna de Tasa de Interés</label><select id="map_rnd_tasa" class="w-full border p-2 rounded text-sm">${getOpts('Oportunidades', m.rnd_tasa)}</select></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="mt-8 pt-4 border-t flex justify-end">
+               <button onclick="window.saveMappingConfig()" class="px-6 py-3 theme-bg font-bold rounded shadow-lg hover:scale-[1.02] transition-transform text-white text-sm">Guardar Mapeo de Variables</button>
+            </div>
+          </div>
+        `;
+    }
+
+    window.saveMappingConfig = function() {
+        let nMap = {
+            com_inversor: document.getElementById('map_com_inversor').value, com_ronda: document.getElementById('map_com_ronda').value,
+            com_fecha: document.getElementById('map_com_fecha').value, com_monto: document.getElementById('map_com_monto').value,
+            com_estado: document.getElementById('map_com_estado').value, com_vencimiento: document.getElementById('map_com_vencimiento').value,
+            flu_fecha: document.getElementById('map_flu_fecha').value, flu_tipo: document.getElementById('map_flu_tipo').value,
+            flu_monto: document.getElementById('map_flu_monto').value, flu_inversor: document.getElementById('map_flu_inversor').value,
+            flu_ronda: document.getElementById('map_flu_ronda').value, flu_comentario: document.getElementById('map_flu_comentario').value,
+            int_tipo: document.getElementById('map_int_tipo').value, int_monto: document.getElementById('map_int_monto').value,
+            int_retorno: document.getElementById('map_int_retorno').value, int_fecha: document.getElementById('map_int_fecha').value,
+            int_venc: document.getElementById('map_int_venc').value, int_estado: document.getElementById('map_int_estado').value,
+            rnd_estado: document.getElementById('map_rnd_estado').value, rnd_objetivo: document.getElementById('map_rnd_objetivo').value,
+            rnd_tasa: document.getElementById('map_rnd_tasa').value
+        };
+        appData.config.mapping = nMap;
+        window.showLoader('Guardando mapeo...');
+        google.script.run.withFailureHandler(err => { Swal.fire({icon: 'error', title: 'Error', text: err.message}); }).withSuccessHandler(d => { appData = d; window.normalizePhases(); Swal.close(); Swal.fire({toast:true, position:'top-end', icon:'success', title:'Mapeo guardado', showConfirmButton:false, timer:2000}); }).saveConfig(appData.config);
+    }
+
+    window.saveThemeSettings = function() {
+      const config = appData.config; 
+      config.color = document.getElementById('confColor').value;
+      config.logo = document.getElementById('confLogo').value;
+      window.applyTheme(config);
+      window.showLoader('Guardando diseño...');
+      google.script.run.withFailureHandler(err => { Swal.fire({icon: 'error', title: 'Error', text: err.message}); }).withSuccessHandler(data => { appData = data; Swal.fire({toast:true, position:'top-end', icon:'success', title:'Guardado', showConfirmButton:false, timer:1500}); }).saveConfig(config);
+    }
+
+    window.openAddFieldModal = function() {
+        const sheet = document.getElementById('configSheetSelector').value;
+        Swal.fire({
+            title: `Nuevo Campo en ${sheet}`,
+            html: `
+              <div class="text-left space-y-4 mt-4 text-sm">
+                <div><label class="font-bold">Nombre Columna</label><input id="newFieldName" class="w-full border p-2 rounded" placeholder="Ej: Nacionalidad"></div>
+                <div><label class="font-bold">Tipo de Dato</label><select id="newFieldType" class="w-full border p-2 rounded" onchange="window.toggleSwalExtrasAdd(this.value)"><option value="text">Texto Corto</option><option value="number">Número / Divisa</option><option value="date">Fecha</option><option value="boolean">Sí / No (Interruptor)</option><option value="select">Desplegable (1 Opción)</option><option value="select-multiple">Lista Múltiple</option><option value="file">Archivo / Imagen (Drive)</option></select></div>
+                <div id="swalExtraOptionsAdd" class="hidden"><label class="font-bold text-purple-700">Opciones (Separa con coma)</label><input id="swalOptionsAdd" class="w-full border border-purple-300 bg-purple-50 p-2 rounded" placeholder="Opción A, Opción B, Opción C"></div>
+                <div id="swalExtraFolderAdd" class="hidden"><label class="font-bold text-blue-700">Link o ID de la Carpeta (Drive)</label><input id="swalFolderAdd" class="w-full border border-blue-300 bg-blue-50 p-2 rounded" placeholder="Ej: https://drive.google.com/drive/folders/1A2B..."></div>
+                <div class="flex gap-4"><label class="flex items-center gap-2 cursor-pointer font-bold"><input type="checkbox" id="swalReqAdd" class="w-4 h-4 text-orange-500"> Obligatorio</label><label class="flex items-center gap-2 cursor-pointer font-bold"><input type="checkbox" id="swalVisAdd" checked class="w-4 h-4 text-blue-500"> Visible</label><label class="flex items-center gap-2 cursor-pointer font-bold"><input type="checkbox" id="swalEditAdd" checked class="w-4 h-4 text-green-500"> Editable</label></div>
+              </div>
+            `,
+            showCancelButton: true, confirmButtonText: 'Crear Campo', confirmButtonColor: '#f97316',
+            didOpen: () => { window.toggleSwalExtrasAdd = function(val) { document.getElementById('swalExtraOptionsAdd').classList.add('hidden'); document.getElementById('swalExtraFolderAdd').classList.add('hidden'); if(val === 'select' || val === 'select-multiple') document.getElementById('swalExtraOptionsAdd').classList.remove('hidden'); else if (val === 'file') document.getElementById('swalExtraFolderAdd').classList.remove('hidden'); }; },
+            preConfirm: () => { return { name: document.getElementById('newFieldName').value.trim(), type: document.getElementById('newFieldType').value, req: document.getElementById('swalReqAdd').checked, vis: document.getElementById('swalVisAdd').checked, edit: document.getElementById('swalEditAdd').checked, opts: document.getElementById('swalOptionsAdd') ? document.getElementById('swalOptionsAdd').value : '', fold: document.getElementById('swalFolderAdd') ? document.getElementById('swalFolderAdd').value : '' }; }
+        }).then((result) => {
+            if (result.isConfirmed) {
+                let r = result.value; if(!r.name) return Swal.fire('Error', 'Debes ingresar un nombre.', 'error');
+                window.showLoader('Creando columna...');
+                google.script.run.withFailureHandler(err => { Swal.fire({icon: 'error', title: 'Error', text: err.message}); }).withSuccessHandler(data => { appData=data; window.normalizePhases(); window.cambiarConfigTab('tablas'); Swal.close(); Swal.fire({toast:true, position:'top-end', icon:'success', title:'Campo creado', showConfirmButton:false, timer:2000}); }).addColumn(sheet, r.name, r.type, r.req, '', '', r.vis, r.edit, r.opts, r.fold);
+            }
+        });
+    }
+
+    window.renderFieldsListTable = function() {
+      const sheetName = document.getElementById('configSheetSelector').value;
+      const headers = appData.sheets[sheetName] ? appData.sheets[sheetName].headers : [];
+      let html = `<table class="w-full text-sm text-left"><thead class="bg-gray-50 text-gray-600 font-semibold border-b border-gray-200"><tr><th class="p-3">Nombre Columna</th><th class="p-3">Tipo</th><th class="p-3 text-center">Visible</th><th class="p-3 text-center">Editable</th><th class="p-3 text-center">Acciones</th></tr></thead><tbody class="divide-y divide-gray-100">`;
+      if(headers.length === 0) html += `<tr><td colspan="5" class="p-6 text-center text-gray-400">Sin columnas.</td></tr>`;
+      
+      headers.forEach((h, i) => {
+        let meta = (appData.metadata[sheetName] && appData.metadata[sheetName][h]) ? appData.metadata[sheetName][h] : {type:'text', visible: true, editable: true};
+        let isId = (i === 0) || h === 'Estado Alerta' || h === 'Último Recontacto' || h === 'Veces Recontactado'; 
+        let visChecked = meta.visible !== false ? 'checked' : ''; let editChecked = meta.editable !== false ? 'checked' : '';
+        if(isId) { visChecked = ''; editChecked = ''; } 
+
+        html += `<tr class="hover:bg-slate-50 transition-colors">
+          <td class="p-3 font-semibold text-gray-800">${h} ${meta.options ? `<span class="text-[10px] text-purple-500 font-normal block">Opts: ${meta.options.substring(0,30)}...</span>`:''}${meta.folder ? `<span class="text-[10px] text-blue-500 font-normal block">Carpeta: ${meta.folder}</span>`:''}</td>
+          <td class="p-3"><span class="bg-gray-100 text-gray-800 px-2 py-0.5 rounded text-xs">${meta.type || 'text'}</span></td>
+          <td class="p-3 text-center"><label class="inline-flex items-center cursor-pointer"><input type="checkbox" onchange="window.updateFieldFlags('${sheetName}', '${h}', this.checked, ${meta.editable!==false})" class="sr-only peer" ${visChecked} ${isId?'disabled':''}><div class="relative w-9 h-5 bg-gray-200 rounded-full peer peer-checked:after:translate-x-full peer-checked:bg-blue-500 after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all ${isId?'opacity-50 cursor-not-allowed':''}"></div></label></td>
+          <td class="p-3 text-center"><label class="inline-flex items-center ${isId ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}"><input type="checkbox" onchange="window.updateFieldFlags('${sheetName}', '${h}', ${meta.visible!==false}, this.checked)" class="sr-only peer" ${editChecked} ${isId?'disabled':''}><div class="relative w-9 h-5 bg-gray-200 rounded-full peer peer-checked:after:translate-x-full peer-checked:bg-green-500 after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all ${isId?'opacity-50 cursor-not-allowed':''}"></div></label></td>
+          <td class="p-3 text-center space-x-2">${!isId ? `<button onclick="window.editFieldMeta('${sheetName}', '${h}')" class="text-blue-500 hover:text-blue-700 p-2"><i class="fa-solid fa-sliders"></i></button><button onclick="window.deleteField('${sheetName}', '${h}')" class="text-red-400 hover:text-red-600 p-2"><i class="fa-solid fa-trash"></i></button>` : '<span class="text-xs text-gray-400">Sistema</span>'}</td>
+        </tr>`;
+      });
+      html += `</tbody></table>`;
+      document.getElementById('fieldsListContainerTable').innerHTML = html;
+    }
+
+    window.updateFieldFlags = function(sheet, col, isVisible, isEditable) {
+        window.showLoader('Actualizando...');
+        let meta = (appData.metadata[sheet] && appData.metadata[sheet][col]) ? appData.metadata[sheet][col] : {type:'text'};
+        google.script.run.withFailureHandler(err => { Swal.fire({icon: 'error', title: 'Error', text: err.message}); }).withSuccessHandler(d=>{ appData = d; window.normalizePhases(); window.renderFieldsListTable(); Swal.close(); }).editColumnMetadata(sheet, col, col, meta.type, meta.required, meta.regex, meta.warningMsg, isVisible, isEditable, meta.options, meta.folder);
+    }
+
+    window.editFieldMeta = function(sheetName, colName) {
+      let meta = (appData.metadata[sheetName] && appData.metadata[sheetName][colName]) ? appData.metadata[sheetName][colName] : {type:'text', required:false, regex:'', warningMsg:'', visible:true, editable:true, options:'', folder:''};
+      Swal.fire({
+        title: `Ajustes de: ${colName}`,
+        html: `
+          <div class="text-left space-y-4 mt-4 text-sm">
+            <div><label class="font-bold">Renombrar Columna</label><input id="swalName" class="w-full border p-2 rounded" value="${colName}"></div>
+            <div><label class="font-bold">Tipo de Dato</label><select id="swalType" class="w-full border p-2 rounded" onchange="window.toggleSwalExtras(this.value)"><option value="text" ${meta.type==='text'?'selected':''}>Texto Corto</option><option value="number" ${meta.type==='number'?'selected':''}>Número / Divisa</option><option value="date" ${meta.type==='date'?'selected':''}>Fecha</option><option value="boolean" ${meta.type==='boolean'?'selected':''}>Sí / No (Interruptor)</option><option value="select" ${meta.type==='select'?'selected':''}>Desplegable (1 Opción)</option><option value="select-multiple" ${meta.type==='select-multiple'?'selected':''}>Lista Múltiple</option><option value="file" ${meta.type==='file'?'selected':''}>Archivo / Imagen</option></select></div>
+            <div id="swalExtraOptions" class="${(meta.type === 'select' || meta.type === 'select-multiple') ? '' : 'hidden'}"><label class="font-bold text-purple-700">Opciones (Separa con coma)</label><input id="swalOptions" class="w-full border border-purple-300 bg-purple-50 p-2 rounded" value="${meta.options || ''}"></div>
+            <div id="swalExtraFolder" class="${meta.type === 'file' ? '' : 'hidden'}"><label class="font-bold text-blue-700">Link o ID de la Carpeta (Drive)</label><input id="swalFolder" class="w-full border border-blue-300 bg-blue-50 p-2 rounded" value="${meta.folder || ''}" placeholder="Ej: https://drive.google.com/drive/folders/1A2B..."></div>
+            <div><label class="flex items-center gap-2 cursor-pointer font-bold"><input type="checkbox" id="swalReq" ${meta.required?'checked':''} class="w-4 h-4 text-orange-500"> Hacer Obligatorio</label></div><hr>
+            <div><label class="font-bold text-xs text-gray-500">Configuración Avanzada (Opcional)</label></div>
+            <div><label class="font-bold">Código Regex</label><input id="swalRegex" class="w-full border p-2 rounded font-mono text-xs" value="${meta.regex||''}"></div>
+            <div><label class="font-bold">Mensaje Ayuda/Error</label><input id="swalMsg" class="w-full border p-2 rounded text-xs" value="${meta.warningMsg||''}"></div>
+          </div>
+        `,
+        showCancelButton: true, confirmButtonText: 'Guardar', confirmButtonColor: '#f97316',
+        didOpen: () => {
+          window.toggleSwalExtras = function(val) {
+             document.getElementById('swalExtraOptions').classList.add('hidden'); document.getElementById('swalExtraFolder').classList.add('hidden');
+             if(val === 'select' || val === 'select-multiple') document.getElementById('swalExtraOptions').classList.remove('hidden');
+             else if (val === 'file') document.getElementById('swalExtraFolder').classList.remove('hidden');
+          };
+        },
+        preConfirm: () => {
+          return { nName: document.getElementById('swalName').value, nType: document.getElementById('swalType').value, nReq: document.getElementById('swalReq').checked, nRegex: document.getElementById('swalRegex').value, nMsg: document.getElementById('swalMsg').value, nOpts: document.getElementById('swalOptions') ? document.getElementById('swalOptions').value : '', nFold: document.getElementById('swalFolder') ? document.getElementById('swalFolder').value : '' };
+        }
+      }).then((result) => {
+        if (result.isConfirmed) {
+          window.showLoader('Actualizando columna...');
+          let {nName, nType, nReq, nRegex, nMsg, nOpts, nFold} = result.value;
+          google.script.run.withFailureHandler(err => { Swal.fire({icon: 'error', title: 'Error', text: err.message}); }).withSuccessHandler(d=>{ appData = d; window.normalizePhases(); window.cambiarConfigTab('tablas'); Swal.close(); Swal.fire({toast:true, position:'top-end', icon:'success', title:'Actualizado', showConfirmButton:false, timer:2000}); }).editColumnMetadata(sheetName, colName, nName, nType, nReq, nRegex, nMsg, meta.visible, meta.editable, nOpts, nFold);
+        }
+      });
+    }
+
+    window.deleteField = function(sheetName, colName) {
+      Swal.fire({ title: `¿Borrar columna '${colName}'?`, icon: 'warning', showCancelButton: true, confirmButtonColor: '#ef4444'
+      }).then(r => { if(r.isConfirmed){ window.showLoader('Borrando columna...'); google.script.run.withFailureHandler(err => { Swal.fire({icon: 'error', title: 'Error', text: err.message}); }).withSuccessHandler(d=>{appData=d; window.normalizePhases(); window.cambiarConfigTab('tablas'); Swal.close();}).deleteColumn(sheetName, colName); }});
+    }
+  </script>
+</body>
+</html>
